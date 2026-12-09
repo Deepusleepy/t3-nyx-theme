@@ -151,6 +151,10 @@
   border: 0;
 }
 
+[data-chat-canvas]:has([data-slot="composer-context-strip"]) [data-assistant-citation-viewport] {
+  mask-image: linear-gradient(#000 calc(100% - 5rem), #0000 calc(100% - 3.5rem));
+}
+
 [data-thread-details-card] {
   background-image: linear-gradient(135deg, #8a7fe824, #6f8cff0a 55%, transparent 85%);
   border-color: #b4aaff17;
