@@ -22,8 +22,8 @@ This repo includes two themes. You can install one or both and switch between th
 
 - **Nyx** changes only colors and the background.
 - **Nyx Plus** uses the same sky and adds two layout changes.
-  - **Title-first sidebar rows.** Each row shows the thread title first, then the project and status, then the branch. Pinned and draft markers sit before the title.
-  - **Compact model picker.** Search sits on top, followed by provider icons, the model list, and sliding glass keys for effort. Effort keys hide for models that do not use them. Fast is a single on/off key, and favorite stars glow lavender.
+  - **Title-first sidebar rows.** Each row shows the thread title first, then the project and status, then the row's other details, such as the computer or branch. Pinned and draft markers sit before the title.
+  - **Compact model picker.** Search sits on top, followed by provider icons, the model list, and sliding glass keys for effort. Effort keys hide for models that do not use them. Fast is a single on/off key, and favorite stars glow lavender. The add provider button sits at the end of the provider row.
 
 ![Nyx Plus sidebar](previews/plus-sidebar.png)
 ![Nyx Plus model picker](previews/plus-model-picker.png)
@@ -67,7 +67,7 @@ Your agent will ask whether you want Nyx, Nyx Plus, or both. Name your choice in
 
 ## Requirements
 
-- T3 Code Nightly (November 2026 or later).
+- T3 Code Nightly (December 2026 or later).
 - Desktop app or browser. The phone app does not use themes.
 
 ## Notes
