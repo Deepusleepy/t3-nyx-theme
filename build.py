@@ -51,6 +51,8 @@ COLORS = {
     "update": "#8a7fe8",
     "updateForeground": "#b4aaff",
     "updateSurface": "#17152e",
+    "warningSurface": "#0b0a1ee6",
+    "errorSurface": "#0b0a1ee6",
     "muted": "#1a1840",
     "secondary": "#16143a",
     "secondaryForeground": "#f1f0ff",

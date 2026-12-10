@@ -37,7 +37,8 @@
 }
 
 [data-workspace-area="panel"],
-[data-workspace-area="pull-requests"] {
+[data-workspace-area="pull-requests"],
+main[data-workspace-area="issues"] {
   background: #03030ad1;
   border-color: #ffffff12;
 }
@@ -59,7 +60,8 @@
 [data-chat-canvas] :is([data-workspace-area="conversation"], [data-timeline-loading], .messages-timeline-scroll, [data-chat-composer-form]),
 [data-workspace-area="panel"] :is([class~="bg-background"], [class~="bg-card"]),
 [data-settings-page-scroll],
-[data-workspace-area="pull-requests"] header {
+[data-workspace-area="pull-requests"] header,
+[data-workspace-area="issues"] :is(header, [class~="bg-background"]) {
   background: transparent;
 }
 
@@ -153,6 +155,10 @@
 
 [data-chat-canvas]:has([data-slot="composer-context-strip"]) [data-assistant-citation-viewport] {
   mask-image: linear-gradient(#000 calc(100% - 5rem), #0000 calc(100% - 3.5rem));
+}
+
+:is([class~="bg-warning-surface"], [class~="bg-error-surface"]) {
+  border-color: #b4aaff17;
 }
 
 [data-thread-details-card] {
