@@ -61,7 +61,7 @@ COLORS = {
     "sidebarMutedForeground": "#9d9ab8",
     "sidebarControlSurface": "#000000",
     "codeBackground": "#08071a",
-    "terminalBackground": "#06051a",
+    "terminalBackground": "#020208",
     "terminalCursor": "#b4aaff",
     "terminalSelection": "#2a2660",
 }
