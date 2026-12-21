@@ -23,9 +23,12 @@ def sky_art(sky: Sky) -> Callable[[], Art]:
     return lambda: Art(build_art_data_url(sky), sky.width)
 
 
-def xmas_sheet() -> Art:
-    url, sprites, width, _ = xmas_art.build()
-    return Art(url, width, sprites)
+def xmas_sheet(scene: xmas_art.Scene) -> Callable[[], Art]:
+    def build_sheet() -> Art:
+        url, sprites, width, _ = xmas_art.build(scene)
+        return Art(url, width, sprites)
+
+    return build_sheet
 
 
 DARK_COLORS = {
@@ -93,7 +96,7 @@ NYXMAS_COLORS = {
     "secondaryForeground": "#1a1c33",
     "muted": "#f3f5fd",
     "mutedForeground": "#66698a",
-    "placeholder": "#8e91ad",
+    "placeholder": "#6c7093",
     "secondaryLabel": "#66698a",
     "iconMuted": "#7a7d9c",
     "messageSurface": "#e9ecfb",
@@ -118,6 +121,16 @@ NYXMAS_COLORS = {
 }
 
 
+EVE_COLORS = {
+    **DARK_COLORS,
+    "accentSurface": "#8a7fe824",
+    "accentSurfaceForeground": "#f1f0ff",
+    "sidebarRowHover": "#b4aaff14",
+    "sidebarRowActive": "#b4aaff1f",
+    "sidebarRowSelected": "#8a7fe829",
+}
+
+
 @dataclass(frozen=True)
 class Theme:
     id: str
@@ -138,7 +151,8 @@ THEMES = (
         sky_art(Sky(400, 225, seed=8, speckles=False)),
         plus_pressed=",[data-model-picker-sidebar] [aria-pressed=true]",
     ),
-    Theme("nyxmas", "Nyxmas", ("nyxmas.css",), xmas_sheet, appearance="light", colors=NYXMAS_COLORS),
+    Theme("nyxmas", "Nyxmas", ("xmas.css", "nyxmas.css"), xmas_sheet(xmas_art.DAY), appearance="light", colors=NYXMAS_COLORS),
+    Theme("nyxmas-eve", "Nyxmas Eve", ("xmas.css", "eve.css"), xmas_sheet(xmas_art.EVE), colors=EVE_COLORS),
 )
 
 
@@ -180,7 +194,10 @@ def minify(css: str) -> str:
     css = re.sub(r"(?<![\w.])0\.(\d)", r".\1", css)
     for long_name in sorted(SHORT_VARIABLES, key=len, reverse=True):
         css = css.replace(long_name, SHORT_VARIABLES[long_name])
+    for i, long_name in enumerate(sorted(set(re.findall(r"--nyx-[\w-]+", css)), key=len, reverse=True)):
+        css = css.replace(long_name, f"--n{chr(97 + i)}")
     css = re.sub(r"(?<=[{};,])&(?: |(?=>))", "", css)
+    css = re.sub(r"\bnyx-(twinkle|wiggle|fly|gallop|fall|hop|jingle)\b", lambda m: "k" + m.group(1)[0] + m.group(1)[-1], css)
     css = re.sub(r"\x00(\d+)\x00", lambda m: strings[int(m.group(1))], css)
     return css.strip()
 

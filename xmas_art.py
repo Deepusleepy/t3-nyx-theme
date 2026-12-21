@@ -1,4 +1,5 @@
 import base64
+import sys
 import io
 from dataclasses import dataclass
 
@@ -14,12 +15,72 @@ PINE, PINE_DARK = "#3f7f6a", "#2e6355"
 GOLD, GOLD_LIGHT, GOLD_DARK = "#e2b24a", "#f4d78c", "#b4842c"
 INK, BARK, WHITE, FUR = "#3f3cb4", "#8a5a44", "#ffffff", "#dde3f5"
 
-BASE = [(0.0, "#d9def7"), (0.55, "#e9ecfb"), (1.0, "#f4f6fd")]
-STOPS = [(-1.8, "#e6e6fa"), (-1.0, "#c9c3fa"), (-0.35, "#b4aaff"), (0.1, "#8ea3ff"),
-         (0.6, "#a2b2f6"), (1.1, "#b39aee"), (1.7, "#dca8e2"), (2.4, "#ebe2f6")]
-PALETTE = np.stack([hex_rgb(c) for c in (
-    "#f4f6fd", "#eceefb", "#e2e6fa", "#d9def7", "#cfd2f6", "#c9c3fa", "#b4aaff",
-    "#8ea3ff", "#a2b2f6", "#b39aee", "#9c8ef0", "#dca8e2", "#ebe2f6", "#ffffff")])
+
+
+@dataclass(frozen=True)
+class Scene:
+    base: tuple
+    glow: tuple
+    stops: tuple
+    curtain: str
+    palette: tuple
+    jitter: float
+    quiet: float
+    stars: tuple
+    flakes: int
+    flake: tuple
+    far: tuple
+    near: tuple
+    pine: tuple
+    snow: str
+    outline: tuple
+    cap: tuple
+    deer: tuple
+
+
+DAY = Scene(
+    base=((0.0, "#d9def7"), (0.55, "#e9ecfb"), (1.0, "#f4f6fd")),
+    glow=("#e4e2fa", 0.7),
+    stops=((-1.8, "#e6e6fa"), (-1.0, "#c9c3fa"), (-0.35, "#b4aaff"), (0.1, "#8ea3ff"),
+           (0.6, "#a2b2f6"), (1.1, "#b39aee"), (1.7, "#dca8e2"), (2.4, "#ebe2f6")),
+    curtain="#b39aee",
+    palette=("#f4f6fd", "#eceefb", "#e2e6fa", "#d9def7", "#cfd2f6", "#c9c3fa", "#b4aaff",
+             "#8ea3ff", "#a2b2f6", "#b39aee", "#9c8ef0", "#dca8e2", "#ebe2f6", "#ffffff"),
+    jitter=16,
+    quiet=0.25,
+    stars=(GOLD, GOLD_DARK, "#9c8ef0"),
+    flakes=22,
+    flake=(WHITE, "#eef1fd", "#c3ccf2"),
+    far=("#eef1fc", "#dde3f8", "#c3ccf2"),
+    near=(WHITE, "#ebeffc", "#b8c3f0"),
+    pine=(PINE, PINE_DARK),
+    snow=WHITE,
+    outline=("#c7a9b8", "#aeb9e4"),
+    cap=(WHITE, "#e6ebfa"),
+    deer=(INK, "#6466d6"),
+)
+
+EVE = Scene(
+    base=((0.0, "#000000"), (1.0, "#000000")),
+    glow=("#0b0b26", 0.9),
+    stops=((-1.8, "#2a1d5c"), (-1.0, "#8a7fe8"), (-0.35, "#b4aaff"), (0.1, "#6f8cff"),
+           (0.6, "#4f5bd6"), (1.1, "#7d45c2"), (1.7, "#d06cc6"), (2.4, "#5a35a0")),
+    curtain="#7d45c2",
+    palette=("#000000", "#0b0b26", "#15174a", "#22246e", "#302f94", "#3f3cb4", "#4f5bd6", "#6f8cff",
+             "#8a7fe8", "#b4aaff", "#5a35a0", "#7d45c2", "#a552c8", "#d06cc6", "#2a1d5c", "#eef0ff"),
+    jitter=28,
+    quiet=0.12,
+    stars=("#b4aaff", "#eef0ff", "#8a7fe8", GOLD),
+    flakes=10,
+    flake=("#eef0ff", "#b4aaff", None),
+    far=("#121433", "#0b0b26", "#302f94"),
+    near=("#1e2150", "#171a42", "#4f4ab0"),
+    pine=("#2e6355", "#1f4a40"),
+    snow="#dfe4ff",
+    outline=("#0b0b26", "#0b0b26"),
+    cap=(WHITE, "#c9cff5"),
+    deer=("#c9c3fa", "#8a7fe8"),
+)
 
 FLAKES = (["c"], [".e.", "ece", ".e."], ["e.c.e", ".ece.", "ccccc", ".ece.", "e.c.e"])
 
@@ -116,17 +177,18 @@ def nyx_band(u, v):
     return center, d, band
 
 
-def paint():
+def paint(scene: Scene):
     ys, xs = np.mgrid[0:SKY_H * SUPERSAMPLE, 0:SKY_W * SUPERSAMPLE]
     u = (xs + 0.5) / (SKY_W * SUPERSAMPLE)
     v = (ys + 0.5) / (SKY_H * SUPERSAMPLE)
-    img = ramp(BASE, v)
-    img = lerp(img, hex_rgb("#e4e2fa"), np.exp(-(((u - 0.62) / 0.5) ** 2 + ((v - 0.45) / 0.55) ** 2)) * 0.7)
+    img = ramp(scene.base, v)
+    glow_color, glow_strength = scene.glow
+    img = lerp(img, hex_rgb(glow_color), np.exp(-(((u - 0.62) / 0.5) ** 2 + ((v - 0.45) / 0.55) ** 2)) * glow_strength)
     center, d, band = nyx_band(u, v)
     streak = 0.75 + 0.25 * np.sin(u * 60 + v * 22) * np.sin(u * 17 + 2)
-    img = lerp(img, ramp(STOPS, d), band * streak * 1.15)
+    img = lerp(img, ramp(scene.stops, d), band * streak * 1.15)
     curtain = np.exp(-((v - (center + 0.18)) / 0.25) ** 2) * (0.5 + 0.5 * np.sin(u * 140 + np.sin(u * 13) * 3)) ** 3
-    img = lerp(img, hex_rgb("#b39aee"), curtain * band.clip(0.15, 1) * 0.45)
+    img = lerp(img, hex_rgb(scene.curtain), curtain * band.clip(0.15, 1) * 0.45)
     shape = (SKY_H, SUPERSAMPLE, SKY_W, SUPERSAMPLE)
     return img.reshape(*shape, 3).mean(axis=(1, 3)), band.reshape(shape).mean(axis=(1, 3))
 
@@ -152,17 +214,18 @@ class Canvas:
             self.set(x0 + x, y0 + y, colors[ch])
 
 
-def sky_scene(rng):
-    img, band = paint()
+def sky_scene(scene: Scene, rng):
+    img, band = paint(scene)
+    palette = np.stack([hex_rgb(c) for c in scene.palette])
     threshold = np.tile(BAYER_8, (SKY_H // 8 + 1, SKY_W // 8 + 1))[:SKY_H, :SKY_W]
-    jittered = img + threshold[..., None] * 16
-    out = PALETTE[((jittered[:, :, None, :] - PALETTE[None, None]) ** 2).sum(-1).argmin(-1)]
+    jittered = img + threshold[..., None] * scene.jitter
+    out = palette[((jittered[:, :, None, :] - palette[None, None]) ** 2).sum(-1).argmin(-1)]
     c = Canvas(out)
-    quiet = band < 0.25
+    quiet = band < scene.quiet
 
     stars = quiet & (rng.random((SKY_H, SKY_W)) < 0.0014)
     for y, x in zip(*np.nonzero(stars)):
-        c.set(x, y, (GOLD, GOLD_DARK, "#9c8ef0")[rng.integers(3)])
+        c.set(x, y, scene.stars[rng.integers(len(scene.stars))])
     placed = 0
     while placed < 10:
         y, x = int(rng.integers(3, int(SKY_H * 0.6))), int(rng.integers(3, SKY_W - 3))
@@ -172,11 +235,12 @@ def sky_scene(rng):
                 c.set(x + dx, y + dy, GOLD_LIGHT)
             placed += 1
 
-    for _ in range(30):
+    for _ in range(scene.flakes):
         t = rng.random()
         shape = FLAKES[0 if t < 0.55 else 1 if t < 0.88 else 2]
         x0, y0 = int(rng.integers(2, SKY_W - 6)), int(rng.integers(2, int(SKY_H * 0.78)))
-        c.draw(shape, x0, y0, {"c": WHITE, "e": "#eef1fd"}, "#c3ccf2" if len(shape) == 5 else None)
+        flake, edge, rim = scene.flake
+        c.draw(shape, x0, y0, {"c": flake, "e": edge}, rim if len(shape) == 5 else None)
 
     nx, ny = int(SKY_W * 0.9), int(SKY_H * 0.1)
     for i in range(-3, 4):
@@ -197,17 +261,18 @@ def sky_scene(rng):
                 c.set(x, y, shade if depth < 6 and BAYER_8[y % 8, x % 8] + 0.5 > depth / 6 else fill)
             c.set(x, y0 - 1, rim)
 
-    drift(far, "#eef1fc", "#dde3f8", "#c3ccf2")
+    drift(far, *scene.far)
     for x, h, star in ((88, 15, False), (100, 10, False), (265, 13, False), (281, 21, True),
                        (297, 12, False), (372, 15, False), (386, 9, False)):
-        tree(c, x, int(round(far[x])) + 1, h, rng, star)
-    drift(near, WHITE, "#ebeffc", "#b8c3f0")
+        tree(c, x, int(round(far[x])) + 1, h, rng, star, scene)
+    drift(near, *scene.near)
     for x, body, ribbon, lift in ((328, RED, GOLD, 5), (337, PINE, RED, 4), (160, INK, GOLD, 4)):
         gift(c, x, int(round(near[x])) - lift, body, ribbon)
     return out
 
 
-def tree(c, bx, by, h, rng, star):
+def tree(c, bx, by, h, rng, star, scene: Scene):
+    pine, pine_dark = scene.pine
     tier_rows = -(-h // 3)
     for r in range(h):
         t, k = divmod(r, tier_rows)
@@ -215,9 +280,9 @@ def tree(c, bx, by, h, rng, star):
         y = by - 2 - h + r
         for dx in range(-half, half + 1):
             edge = k == 0 or abs(dx) == half
-            color = PINE if dx < 0 else PINE_DARK
+            color = pine if dx < 0 else pine_dark
             if (k == 0 and t > 0) or (edge and dx <= 0 and rng.random() < 0.55):
-                color = WHITE
+                color = scene.snow
             elif rng.random() < 0.09:
                 color = (RED, GOLD, "#7f97ff")[rng.integers(3)]
             c.set(bx + dx, y, color)
@@ -291,7 +356,7 @@ def snow_cap(rng):
     return ["".join(r) for r in rows]
 
 
-def build():
+def build(scene: Scene):
     rng = np.random.default_rng(12)
     strip_h = 48
     sheet = np.zeros((strip_h + SKY_H, SKY_W, 4))
@@ -303,16 +368,19 @@ def build():
         c.draw(rows, x + pad, y + pad, colors, outline)
         sprites[name] = Sprite(x, y, len(rows[0]) + pad * 2, len(rows) + pad * 2)
 
-    place("hat", HAT, 0, 0, HAT_COLORS, "#c7a9b8")
-    place("snowman", SNOWMAN, 24, 0, SNOWMAN_COLORS, "#aeb9e4")
+    hat_outline, snowman_outline = scene.outline
+    place("hat", HAT, 0, 0, HAT_COLORS, hat_outline)
+    place("snowman", SNOWMAN, 24, 0, SNOWMAN_COLORS, snowman_outline)
     for i in range(4):
-        c.draw(sleigh_frame(i), 38 + i * SLEIGH_FRAME_W, 0, SLEIGH_COLORS)
+        deer, deer_shade = scene.deer
+        c.draw(sleigh_frame(i), 38 + i * SLEIGH_FRAME_W, 0, {**SLEIGH_COLORS, "a": deer, "A": deer_shade})
     sprites["sleigh"] = Sprite(38, 0, SLEIGH_FRAME_W, SLEIGH_FRAME_H)
     tiles, light_colors = lights_tiles()
     for i, (name, rows) in enumerate(zip(("lights", "glow-a", "glow-b"), tiles)):
         place(name, rows, 0, 16 + i * LIGHTS_H, light_colors)
-    place("cap", snow_cap(rng), 0, 40, {"c": WHITE, "e": "#e6ebfa"})
-    sheet[strip_h:, :, :3] = sky_scene(rng)
+    cap, cap_edge = scene.cap
+    place("cap", snow_cap(rng), 0, 40, {"c": cap, "e": cap_edge})
+    sheet[strip_h:, :, :3] = sky_scene(scene, rng)
     sheet[strip_h:, :, 3] = 255
     buffer = io.BytesIO()
     Image.fromarray(sheet.astype(np.uint8), "RGBA").save(buffer, "WEBP", lossless=True, quality=100, method=6, exact=True)
@@ -320,5 +388,5 @@ def build():
 
 
 if __name__ == "__main__":
-    url, sprites, w, h = build()
+    url, sprites, w, h = build(EVE if "eve" in sys.argv else DAY)
     print(len(url), w, h, sprites)
