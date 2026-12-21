@@ -1,0 +1,59 @@
+:root {
+  --nyx-base: #eef1fc;
+  --nyx-line: #f6f8fe;
+  --nyx-veil: #fbfcffd6;
+  --nyx-edge: #2a1f6a14;
+  --nyx-row: #8e9bf038, #b9c7f514 60%;
+  --nyx-nav: #ffffff5c;
+  --nyx-bar: #f6f8fecc;
+  --nyx-sheen-edge: inset 0 -12px 20px -16px #4f5bd680, inset 0 1px 0 #ffffffb0;
+  --nyx-mark: linear-gradient(175deg, #fff, #eef2fd);
+  --nyx-flake: #a9b5ea;
+  --nyx-frost: #8fa1e4;
+  --nyx-aurora: #c3bcfa80;
+  --nyx-rim: #fff;
+  --nyx-drop: #2f3c9a55;
+  --nyx-track: #4f5bd61f;
+  --nyx-off: #fff, #cdd2ea 80%;
+  --nyx-off-ink: #8e91ad;
+  --nyx-lift: #fbfcffe6;
+  --nyx-glow: #a99fff70;
+  --nyx-term: #fbfcff8c;
+  --nyx-blend: multiply;
+  --nyx-pane: #fff;
+  --nyx-mark-fx: drop-shadow(0 0.015em 0 #8fa1e4) drop-shadow(0 0.08em 0.12em #4a5cc240);
+}
+
+[data-slot="sidebar-inner"] {
+  background: color-mix(in srgb, #fff max(36%, var(--glass-opacity) * 1.9 - 90%), transparent);
+  backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturation));
+}
+
+[data-chat-canvas]:has(.messages-timeline-scroll):not([data-side-chat-pane] *) {
+  background: #f5f7fdb3;
+}
+
+[data-chat-column]:not(:has(.messages-timeline-scroll)) [data-chat-header] {
+  background: linear-gradient(#f6f8fe99, transparent) !important;
+}
+
+[data-user-message-bubble] {
+  background: linear-gradient(90deg, #8e9bf02a, #b9c7f510 60%), #ffffffc8;
+  box-shadow: inset 0 1px 0 #fff, 0 8px 20px -16px #2f3c9a66;
+  border-radius: 14px;
+}
+
+[data-chat-canvas]:has(.messages-timeline-scroll) [data-slot="composer-shell"]::before,
+[data-chat-canvas] [data-slot="composer-host"]::before,
+[data-composer-banner-surface="attached"]:not([data-variant="warning"], [data-variant="error"])::before,
+[data-chat-composer-stack]:has([data-composer-banner-surface="attached"]) [data-chat-composer-main-surface] {
+  background-image: linear-gradient(90deg, #8e9bf01c, transparent 60%);
+  box-shadow: inset 0 1px 0 #fff, inset 0 -16px 26px -22px #5b6be055, 0 22px 44px -26px #2f3c9a66;
+}
+
+[data-slot="toggle"][aria-pressed="true"],
+[data-environment-identification="pill"] {
+  background: linear-gradient(90deg, #8e9bf033, #b9c7f514), #fff;
+  color: #2e3150;
+  box-shadow: inset 0 -8px 12px -10px #5b6be08c, inset 0 1px 0 #fff;
+}

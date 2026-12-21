@@ -1,0 +1,52 @@
+:root {
+  --nyx-base: #000;
+  --nyx-line: #000;
+  --nyx-veil: #03030ad1;
+  --nyx-edge: #ffffff12;
+  --nyx-row: #8a7fe852, #6f8cff1f 60%;
+  --nyx-nav: #00000047;
+  --nyx-bar: #03030ac7;
+  --nyx-sheen-edge: inset 0 -14px 22px -16px #7864ff8c;
+  --nyx-mark: linear-gradient(170deg, #d2c8ff88, #9aa6ff70);
+  --nyx-flake: #8a7fe8;
+  --nyx-frost: #8a7fe8;
+  --nyx-aurora: #8a7fe82e;
+  --nyx-rim: #ffffff0f;
+  --nyx-drop: #000000e6;
+  --nyx-track: #b4aaff24;
+  --nyx-off: #3a3870, #15143a 80%;
+  --nyx-off-ink: #a6a3c0;
+  --nyx-lift: #0b0a1ee6;
+  --nyx-glow: #7f6cf066;
+  --nyx-term: #04030f73;
+  --nyx-blend: screen;
+  --nyx-snow: 0.3;
+  --nyx-pane: #0b0a1e;
+}
+
+[data-chat-canvas]:has(.messages-timeline-scroll):not([data-side-chat-pane] *) {
+  background: #000000bd;
+}
+
+[data-slot="sidebar-inner"] {
+  background: color-mix(in srgb, #05050f max(22%, var(--glass-opacity) * 1.9 - 90%), transparent);
+  backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturation));
+}
+
+[data-chat-column]:not(:has(.messages-timeline-scroll)) [data-chat-header] {
+  background: linear-gradient(#000000a6, transparent) !important;
+}
+
+[data-user-message-bubble] {
+  background: linear-gradient(90deg, #8a7fe83d, #6f8cff1a 60%, #6f8cff0a), #0a091c9e;
+  box-shadow: var(--nyx-sheen-edge);
+  border-radius: 14px;
+}
+
+[data-chat-canvas]:has(.messages-timeline-scroll) [data-slot="composer-shell"]::before,
+[data-chat-canvas] [data-slot="composer-host"]::before,
+[data-composer-banner-surface="attached"]:not([data-variant="warning"], [data-variant="error"])::before,
+[data-chat-composer-stack]:has([data-composer-banner-surface="attached"]) [data-chat-composer-main-surface] {
+  background-image: linear-gradient(90deg, #8a7fe830, #6f8cff12 60%, #6f8cff05);
+  box-shadow: inset 0 -18px 28px -20px #7864ff66, inset 0 1px 0 #ffffff0d;
+}
