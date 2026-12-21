@@ -195,7 +195,7 @@ def minify(css: str) -> str:
     css = re.sub(r"(?<![\w.])0\.(\d)", r".\1", css)
     for long_name in sorted(SHORT_VARIABLES, key=len, reverse=True):
         css = css.replace(long_name, SHORT_VARIABLES[long_name])
-    for i, long_name in enumerate(sorted(set(re.findall(r"--nyx-[\w-]+", css)), key=len, reverse=True)):
+    for i, long_name in enumerate(sorted(set(re.findall(r"--nyx-[\w-]+", css)), key=lambda name: (-len(name), name))):
         css = css.replace(long_name, f"--n{chr(97 + i)}")
     css = re.sub(r"(?<=[{};,])&(?: |(?=>))", "", css)
     css = re.sub(r"\bnyx-(twinkle|wiggle|fly|gallop|fall|hop|jingle)\b", lambda m: "k" + m.group(1)[0] + m.group(1)[-1], css)
