@@ -17,6 +17,8 @@
   --nyx-off: #3a3870, #15143a 80%;
   --nyx-off-ink: #a6a3c0;
   --nyx-lift: #0b0a1ee6;
+  --nyx-glow: #7f6cf066;
+  --nyx-term: #04030f73;
   --nyx-blend: screen;
   --nyx-snow: 0.3;
   --nyx-pane: #0b0a1e;
@@ -47,8 +49,4 @@
 [data-chat-composer-stack]:has([data-composer-banner-surface="attached"]) [data-chat-composer-main-surface] {
   background-image: linear-gradient(90deg, #8a7fe830, #6f8cff12 60%, #6f8cff05);
   box-shadow: inset 0 -18px 28px -20px #7864ff66, inset 0 1px 0 #ffffff0d;
-}
-
-[data-chat-column] > div > div:has(> [data-thread-terminal-drawer]) {
-  background: #04030f73;
 }
