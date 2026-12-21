@@ -80,7 +80,7 @@ NYXMAS_COLORS = {
     "sidebar": "#eef1fc",
     "sidebarForeground": "#1a1c33",
     "sidebarMutedForeground": "#66698a",
-    "sidebarControlSurface": "#ffffff",
+    "sidebarControlSurface": "#e6e9fb",
     "sidebarBorder": "#dfe4f6",
     "text": "#1a1c33",
     "textMuted": "#66698a",
@@ -123,6 +123,7 @@ NYXMAS_COLORS = {
 
 EVE_COLORS = {
     **DARK_COLORS,
+    "sidebarControlSurface": "#211f4d",
     "accentSurface": "#8a7fe824",
     "accentSurfaceForeground": "#f1f0ff",
     "sidebarRowHover": "#b4aaff14",

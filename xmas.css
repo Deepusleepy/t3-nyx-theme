@@ -231,10 +231,10 @@ main[data-workspace-area="issues"] {
   & [data-sidebar="menu"]::after {
     content: "";
     flex: none;
-    margin: -8px 0 -8px auto;
-    width: __W:snowman:3px__;
-    height: __H:snowman:3px__;
-    background: __S:snowman:3px__;
+    margin-left: auto;
+    width: __W:snowman:2px__;
+    height: __H:snowman:2px__;
+    background: __S:snowman:2px__;
     image-rendering: pixelated;
   }
 
