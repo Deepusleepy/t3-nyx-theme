@@ -247,7 +247,7 @@ def place_sprites(css: str, art: Art) -> str:
 def checked(theme: "Theme | PairedTheme", css: str) -> str:
     if len(css) > theme.css_limit:
         sys.exit(f"{theme.id} css is {len(css)} characters; its limit is {theme.css_limit}")
-    if "__" in re.sub(r"url\([^)]*\)", "", css):
+    if "__" in re.sub(r"url\(data:[^)]*\)", "", css):
         sys.exit(f"{theme.id} css has an unexpanded placeholder")
     return css
 
