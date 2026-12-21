@@ -41,8 +41,8 @@ Christmas versions of Nyx. **Nyxmas** is light, as if the night sky has turned i
 - Snow on top of the composer, your messages, the thread details card, and the Settings window.
 - Candy cane stripes on the selected thread, scrollbars, switches, usage bars, and the context meter.
 - CPU, memory, and disk meters fade from holly green to gold to red as they fill.
-- An aurora glow and LED dots behind the terminal.
-- A snowman next to the sidebar footer buttons. Hover over the footer and it hops.
+- An aurora glow and LED dots behind both terminals.
+- A snowman at the end of the sidebar footer. Hover over the footer and it hops. The update button sits with the other footer buttons so the snowman never covers it.
 
 All motion stops when **Reduce motion** is on in your system settings.
 

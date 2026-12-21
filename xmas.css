@@ -219,26 +219,31 @@ main[data-workspace-area="issues"] {
 }
 
 [data-sidebar="footer"] {
-  & li {
+  & :is(li, [data-sidebar-update]) {
     order: -1;
   }
 
-  & [data-sidebar="menu"]::before {
+  & [data-sidebar-update] {
+    flex: none;
+    margin: 0;
+  }
+
+  & [data-sidebar="menu"]::after {
     content: "";
     flex: none;
-    margin: -8px 0 -8px 6px;
+    margin: -8px 0 -8px auto;
     width: __W:snowman:3px__;
     height: __H:snowman:3px__;
     background: __S:snowman:3px__;
     image-rendering: pixelated;
   }
 
-  &:hover [data-sidebar="menu"]::before {
+  &:hover [data-sidebar="menu"]::after {
     animation: nyx-hop 0.5s ease-out 2;
   }
 }
 
-[data-chat-column] > div > div:has(> [data-thread-terminal-drawer]) {
+:has(> [data-thread-terminal-drawer]) {
   background: var(--nyx-grid), radial-gradient(at 100% 0, var(--nyx-glow), transparent), var(--nyx-term);
   background-attachment: fixed, fixed, scroll;
 }

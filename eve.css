@@ -6,7 +6,7 @@
   --nyx-row: #8a7fe852, #6f8cff1f 60%;
   --nyx-nav: #00000047;
   --nyx-bar: #03030ac7;
-  --nyx-sheen-edge: inset 0 -14px 22px -16px #7864ff8c, inset 0 1px 0 #ffffff0a;
+  --nyx-sheen-edge: inset 0 -14px 22px -16px #7864ff8c;
   --nyx-mark: linear-gradient(170deg, #d2c8ff88, #9aa6ff70);
   --nyx-flake: #8a7fe8;
   --nyx-frost: #8a7fe8;
