@@ -90,7 +90,11 @@ main[data-workspace-area="issues"] {
 }
 
 [data-chat-canvas]:not(:has(.messages-timeline-scroll)) {
-  & [class~="group/draft-hero"]::before {
+  & .max-w-5xl {
+    position: relative;
+  }
+
+  & .max-w-5xl::before {
     content: "T3";
     position: absolute;
     left: 0;
@@ -112,7 +116,7 @@ main[data-workspace-area="issues"] {
     pointer-events: none;
   }
 
-  & [class~="group/draft-hero"]::after {
+  & .max-w-5xl::after {
     content: "";
     position: absolute;
     left: 50%;
