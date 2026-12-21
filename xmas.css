@@ -219,21 +219,17 @@ main[data-workspace-area="issues"] {
 }
 
 [data-sidebar="footer"] {
-  position: relative;
-
-  &::after {
+  & [data-sidebar="menu"]::after {
     content: "";
-    position: absolute;
-    right: 14px;
-    bottom: 6px;
+    flex: none;
+    margin: -8px 0 -8px auto;
     width: __W:snowman:3px__;
     height: __H:snowman:3px__;
     background: __S:snowman:3px__;
     image-rendering: pixelated;
-    pointer-events: none;
   }
 
-  &:hover::after {
+  &:hover [data-sidebar="menu"]::after {
     animation: nyx-hop 0.5s ease-out 2;
   }
 }
