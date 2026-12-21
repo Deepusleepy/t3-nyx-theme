@@ -9,6 +9,7 @@ import xmas_art
 from art import Sky, build_art_data_url
 
 ROOT = Path(__file__).parent
+OLDER_NIGHTLY_CSS_LIMIT = 20_000
 CSS_LIMIT = 100_000
 
 
@@ -148,6 +149,7 @@ class Theme:
     appearance: str = "dark"
     colors: dict = field(default_factory=lambda: DARK_COLORS)
     plus_pressed: str = ""
+    css_limit: int = OLDER_NIGHTLY_CSS_LIMIT
 
 
 @dataclass(frozen=True)
@@ -157,6 +159,7 @@ class PairedTheme:
     shared: str
     light: Half
     dark: Half
+    css_limit: int = CSS_LIMIT
 
 
 THEMES = (
@@ -216,7 +219,10 @@ def minify(css: str) -> str:
     css = re.sub(r"(?<![\w.])0\.(\d)", r".\1", css)
     for long_name in sorted(SHORT_VARIABLES, key=len, reverse=True):
         css = css.replace(long_name, SHORT_VARIABLES[long_name])
-    for i, long_name in enumerate(sorted(set(re.findall(r"--nyx-[\w-]+", css)), key=lambda name: (-len(name), name))):
+    long_names = sorted(set(re.findall(r"--nyx-[\w-]+", css)), key=lambda name: (-len(name), name))
+    if len(long_names) > 26:
+        sys.exit(f"{len(long_names)} --nyx-* variables need short names; add the extras to SHORT_VARIABLES")
+    for i, long_name in enumerate(long_names):
         css = css.replace(long_name, f"--n{chr(97 + i)}")
     css = re.sub(r"(?<=[{};,])&(?: |(?=>))", "", css)
     css = re.sub(r"\bnyx-(twinkle|wiggle|fly|gallop|fall|hop|jingle)\b", lambda m: "k" + m.group(1)[0] + m.group(1)[-1], css)
@@ -238,9 +244,11 @@ def place_sprites(css: str, art: Art) -> str:
     return re.sub(r"__([SWHYF]):([\w-]+):([\d.]+)(px|em)__", replace, css)
 
 
-def checked(theme_id: str, css: str) -> str:
-    if len(css) > CSS_LIMIT:
-        sys.exit(f"{theme_id} css is {len(css)} characters; T3 accepts at most {CSS_LIMIT}")
+def checked(theme: "Theme | PairedTheme", css: str) -> str:
+    if len(css) > theme.css_limit:
+        sys.exit(f"{theme.id} css is {len(css)} characters; its limit is {theme.css_limit}")
+    if "__" in re.sub(r"url\([^)]*\)", "", css):
+        sys.exit(f"{theme.id} css has an unexpanded placeholder")
     return css
 
 
@@ -249,7 +257,7 @@ def build_single(theme: Theme) -> dict:
     css = minify("\n".join((ROOT / source).read_text() for source in theme.sources))
     css = place_sprites(css.replace("__PLUS_PRESSED__", theme.plus_pressed), art)
     css = css.replace("__ART_WIDTH__", str(art.width)).replace("__ART__", art.url)
-    return {"version": 1, "name": theme.name, "appearance": theme.appearance, "colors": theme.colors, "css": checked(theme.id, css)}
+    return {"version": 1, "name": theme.name, "appearance": theme.appearance, "colors": theme.colors, "css": checked(theme, css)}
 
 
 def scoped(selector: str, source: str, art_placeholder: str) -> str:
@@ -274,7 +282,7 @@ def build_paired(theme: PairedTheme) -> dict:
         "appearance": "light",
         "colors": theme.light.colors,
         "variants": {"dark": theme.dark.colors},
-        "css": checked(theme.id, css),
+        "css": checked(theme, css),
     }
 
 
