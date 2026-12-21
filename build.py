@@ -1,9 +1,11 @@
 import json
 import re
 import sys
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
+from typing import Callable
 
+import xmas_art
 from art import Sky, build_art_data_url
 
 ROOT = Path(__file__).parent
@@ -11,26 +13,22 @@ CSS_LIMIT = 20_000
 
 
 @dataclass(frozen=True)
-class Theme:
-    id: str
-    name: str
-    sources: tuple[str, ...]
-    sky: Sky
-    plus_pressed: str
+class Art:
+    url: str
+    width: int
+    sprites: dict = field(default_factory=dict)
 
 
-THEMES = (
-    Theme("nyx", "Nyx", ("theme.css",), Sky(480, 270, seed=7, speckles=True), ""),
-    Theme(
-        "nyx-plus",
-        "Nyx Plus",
-        ("theme.css", "plus.css"),
-        Sky(400, 225, seed=8, speckles=False),
-        ",[data-model-picker-sidebar] [aria-pressed=true]",
-    ),
-)
+def sky_art(sky: Sky) -> Callable[[], Art]:
+    return lambda: Art(build_art_data_url(sky), sky.width)
 
-COLORS = {
+
+def xmas_sheet() -> Art:
+    url, sprites, width, _ = xmas_art.build()
+    return Art(url, width, sprites)
+
+
+DARK_COLORS = {
     "canvas": "#000000",
     "chrome": "#000000",
     "toolbar": "#000000",
@@ -67,6 +65,83 @@ COLORS = {
 }
 
 
+NYXMAS_COLORS = {
+    "canvas": "#eef1fc",
+    "chrome": "#eef1fc",
+    "toolbar": "#eef1fc",
+    "toolbarForeground": "#1a1c33",
+    "toolbarBorder": "#dfe4f6",
+    "toolbarControl": "#ffffff",
+    "toolbarControlForeground": "#1a1c33",
+    "toolbarControlHover": "#f3f5fd",
+    "sidebar": "#eef1fc",
+    "sidebarForeground": "#1a1c33",
+    "sidebarMutedForeground": "#66698a",
+    "sidebarControlSurface": "#ffffff",
+    "sidebarBorder": "#dfe4f6",
+    "text": "#1a1c33",
+    "textMuted": "#66698a",
+    "border": "#dfe3f5",
+    "input": "#d3d8ef",
+    "accent": "#4f5bd6",
+    "accentForeground": "#ffffff",
+    "focus": "#4f5bd6",
+    "surface": "#ffffff",
+    "surfaceRaised": "#fbfcff",
+    "surfaceOverlay": "#ffffff",
+    "secondary": "#f3f5fd",
+    "secondaryForeground": "#1a1c33",
+    "muted": "#f3f5fd",
+    "mutedForeground": "#66698a",
+    "placeholder": "#8e91ad",
+    "secondaryLabel": "#66698a",
+    "iconMuted": "#7a7d9c",
+    "messageSurface": "#e9ecfb",
+    "messageForeground": "#1a1c33",
+    "messageAction": "#4f5bd6",
+    "messageActionForeground": "#ffffff",
+    "messageActionHover": "#5f6be0",
+    "update": "#4f5bd6",
+    "updateForeground": "#3f3cb4",
+    "updateSurface": "#e6e9fb",
+    "accentSurface": "#6f7ee022",
+    "accentSurfaceForeground": "#1a1c33",
+    "codeBackground": "#ffffff",
+    "codeForeground": "#1a1c33",
+    "terminalBackground": "#ffffff",
+    "terminalForeground": "#2a2640",
+    "terminalCursor": "#d6405c",
+    "terminalSelection": "#cfd6f5",
+    "sidebarRowHover": "#4f5bd614",
+    "sidebarRowActive": "#4f5bd61c",
+    "sidebarRowSelected": "#4f5bd624",
+}
+
+
+@dataclass(frozen=True)
+class Theme:
+    id: str
+    name: str
+    sources: tuple[str, ...]
+    art: Callable[[], Art]
+    appearance: str = "dark"
+    colors: dict = field(default_factory=lambda: DARK_COLORS)
+    plus_pressed: str = ""
+
+
+THEMES = (
+    Theme("nyx", "Nyx", ("theme.css",), sky_art(Sky(480, 270, seed=7, speckles=True))),
+    Theme(
+        "nyx-plus",
+        "Nyx Plus",
+        ("theme.css", "plus.css"),
+        sky_art(Sky(400, 225, seed=8, speckles=False)),
+        plus_pressed=",[data-model-picker-sidebar] [aria-pressed=true]",
+    ),
+    Theme("nyxmas", "Nyxmas", ("nyxmas.css",), xmas_sheet, appearance="light", colors=NYXMAS_COLORS),
+)
+
+
 SHORT_VARIABLES = {
     "--nyx-key-glow": "--kg",
     "--nyx-key-rim": "--kr",
@@ -78,6 +153,8 @@ SHORT_VARIABLES = {
     "--nyx-art": "--a",
     "--nyx-sky": "--b",
     "--nyx-shine": "--h",
+    "--nyx-cane": "--c",
+    "--nyx-cap": "--p",
 }
 
 
@@ -108,16 +185,28 @@ def minify(css: str) -> str:
     return css.strip()
 
 
+def place_sprites(css: str, art: Art) -> str:
+    def number(value: float, unit: str) -> str:
+        return f"{round(value, 4):g}{unit}" if value else "0"
+
+    def replace(match: re.Match) -> str:
+        kind, name, scale, unit = match.group(1), match.group(2), float(match.group(3)), match.group(4)
+        sprite = art.sprites[name]
+        if kind == "S":
+            return f"var(--a) {number(-sprite.x * scale, unit)} {number(-sprite.y * scale, unit)}/{number(art.width * scale, unit)} auto"
+        return number({"W": sprite.w, "H": sprite.h, "Y": -sprite.y, "F": -(sprite.x + sprite.w * 4)}[kind] * scale, unit)
+
+    return re.sub(r"__([SWHYF]):([\w-]+):([\d.]+)(px|em)__", replace, css)
+
+
 def build(theme: Theme) -> dict:
+    art = theme.art()
     css = minify("\n".join((ROOT / source).read_text() for source in theme.sources))
-    css = (
-        css.replace("__PLUS_PRESSED__", theme.plus_pressed)
-        .replace("__ART_WIDTH__", str(theme.sky.width))
-        .replace("__ART__", build_art_data_url(theme.sky))
-    )
+    css = place_sprites(css.replace("__PLUS_PRESSED__", theme.plus_pressed), art)
+    css = css.replace("__ART_WIDTH__", str(art.width)).replace("__ART__", art.url)
     if len(css) > CSS_LIMIT:
         sys.exit(f"{theme.id} css is {len(css)} characters; T3 accepts at most {CSS_LIMIT}")
-    return {"version": 1, "name": theme.name, "appearance": "dark", "colors": COLORS, "css": css}
+    return {"version": 1, "name": theme.name, "appearance": theme.appearance, "colors": theme.colors, "css": css}
 
 
 if __name__ == "__main__":

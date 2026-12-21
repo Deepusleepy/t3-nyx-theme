@@ -18,7 +18,7 @@ A night-sky theme for [T3 Code](https://t3.codes). The background is a starry sk
 
 ## Nyx and Nyx Plus
 
-This repo includes two themes. You can install one or both and switch between them in the T3 theme picker.
+This repo includes three themes: Nyx, Nyx Plus, and the seasonal Nyxmas. You can install any of them and switch between them in the T3 theme picker.
 
 - **Nyx** changes only colors and the background.
 - **Nyx Plus** uses the same sky and adds two layout changes.
@@ -27,6 +27,25 @@ This repo includes two themes. You can install one or both and switch between th
 
 ![Nyx Plus sidebar](previews/plus-sidebar.png)
 ![Nyx Plus model picker](previews/plus-model-picker.png)
+
+## Nyxmas
+
+A light Christmas version of Nyx. It keeps the same aurora and LED dots, as if the night sky has turned into a snowy morning.
+
+- Gold stars, snowflakes, pine trees with lights, and presents in the snow.
+- Twinkling lights along the top of every chat.
+- A Santa hat on the T3 logo. Hover over it and the hat wiggles.
+- A sleigh pulled by two galloping reindeer flies across the new thread screen every 32 seconds.
+- Falling snow on the new thread screen.
+- The send button is a hanging ornament that swings when you hover over it.
+- Snow on top of the composer, your messages, and the Settings window.
+- Candy cane stripes on the selected thread, scrollbars, switches, and usage bars.
+- A snowman at the bottom of the sidebar. Hover over the sidebar footer and it hops.
+
+All motion stops when **Reduce motion** is on in your system settings.
+
+![Nyxmas new thread](previews/nyxmas-new-thread.png)
+![Nyxmas thread](previews/nyxmas-thread.png)
 
 ## Install
 
@@ -46,7 +65,14 @@ curl -fsSL https://raw.githubusercontent.com/Deepusleepy/t3-nyx-theme/main/nyx-p
 t3 theme set nyx-plus.json
 ```
 
-T3 applies the theme right away in both the desktop app and the browser. If you install both, the last one you set becomes active. To go back to the default theme, pick another theme in the theme picker or run `t3 theme set t3-chat`.
+Install Nyxmas:
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/Deepusleepy/t3-nyx-theme/main/nyxmas.json -o nyxmas.json
+t3 theme set nyxmas.json
+```
+
+T3 applies the theme right away in both the desktop app and the browser. If you install more than one, the last one you set becomes active. To go back to the default theme, pick another theme in the theme picker or run `t3 theme set t3-chat`.
 
 ### Install with an agent
 
@@ -54,16 +80,16 @@ Paste this into a T3 Code thread:
 
 > Install a theme from https://github.com/Deepusleepy/t3-nyx-theme. Follow the "Instructions for agents" section of its README.
 
-Your agent will ask whether you want Nyx, Nyx Plus, or both. Name your choice in the message to skip the question.
+Your agent will ask whether you want Nyx, Nyx Plus, Nyxmas, or more than one. Name your choice in the message to skip the question.
 
 ### Instructions for agents
 
-1. This repo has two themes. **Nyx** changes only colors and the background. **Nyx Plus** keeps the same sky and adds title-first sidebar rows and a compact model picker. Both can be installed side by side.
-2. Unless the user already said "Nyx Plus", "plain Nyx", or "both", ask which they want. Saying "the Nyx theme" alone is not a choice, so ask. If they want both, ask which one to make active now.
-3. Download each chosen file from `https://raw.githubusercontent.com/Deepusleepy/t3-nyx-theme/main/nyx.json` and `https://raw.githubusercontent.com/Deepusleepy/t3-nyx-theme/main/nyx-plus.json`.
-4. If the `t3` command is available, run `t3 theme set <path>` for each file. Otherwise call the `t3_theme_set` tool with `themeId` set to `"nyx"` or `"nyx-plus"` and the file JSON as `theme`.
+1. This repo has three themes. **Nyx** changes only colors and the background. **Nyx Plus** keeps the same sky and adds title-first sidebar rows and a compact model picker. **Nyxmas** is a light Christmas version of Nyx with snow, lights, and animated easter eggs. They can be installed side by side.
+2. Unless the user already named "Nyx Plus", "plain Nyx", "Nyxmas", or several of them, ask which they want. Saying "the Nyx theme" alone is not a choice, so ask. If they want more than one, ask which one to make active now.
+3. Download each chosen file from `https://raw.githubusercontent.com/Deepusleepy/t3-nyx-theme/main/nyx.json` `https://raw.githubusercontent.com/Deepusleepy/t3-nyx-theme/main/nyx-plus.json`, and `https://raw.githubusercontent.com/Deepusleepy/t3-nyx-theme/main/nyxmas.json`.
+4. If the `t3` command is available, run `t3 theme set <path>` for each file. Otherwise call the `t3_theme_set` tool with `themeId` set to `"nyx"`, `"nyx-plus"`, or `"nyxmas"` and the file JSON as `theme`.
 5. Each install switches T3 to that theme, so install the theme the user wants active last.
-6. Do not edit the JSON files. Both are close to T3's CSS size limit for themes.
+6. Do not edit the JSON files. All three are close to T3's CSS size limit for themes.
 
 ## Requirements
 
@@ -72,14 +98,14 @@ Your agent will ask whether you want Nyx, Nyx Plus, or both. Name your choice in
 
 ## Notes
 
-- Nyx is dark only. It stays dark even when your system is in light mode.
+- Nyx and Nyx Plus are dark only. Nyxmas is light only. Each keeps its look whatever your system appearance is.
 - Panel translucency follows the **Glass opacity** slider in **Settings > Appearance**. Around 40% works best and matches the screenshots.
 - The sky background scales to any window size.
 - If a future T3 update changes its layout, affected touches fall back to T3's default look without breaking the app.
 
 ## Build it yourself
 
-`theme.css` holds the shared styles, `plus.css` adds the Nyx Plus layout, `art.py` generates the sky, and `build.py` bundles them into `nyx.json` and `nyx-plus.json`.
+`theme.css` holds the shared styles, `plus.css` adds the Nyx Plus layout, and `art.py` generates the sky. `nyxmas.css` and `xmas_art.py` do the same for Nyxmas. `xmas_art.py` also draws the hat, snowman, sleigh, lights, and snow caps into a hidden strip above the sky, so the whole theme stays under T3's size limit. `build.py` bundles everything into `nyx.json`, `nyx-plus.json`, and `nyxmas.json`.
 
 ```sh
 python3 -m venv .venv
