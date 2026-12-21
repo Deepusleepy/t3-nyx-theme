@@ -2,7 +2,6 @@
   --nyx-art-width: max(1920px, 100vw, 100dvh * 16 / 9);
   --nyx-dot: calc(var(--nyx-art-width) / __ART_WIDTH__);
   --nyx-grid: linear-gradient(90deg, var(--nyx-line) 1px, transparent 0) 100% 100% / var(--nyx-dot) var(--nyx-dot), linear-gradient(0deg, var(--nyx-line) 1px, transparent 0) 100% 100% / var(--nyx-dot) var(--nyx-dot);
-  --nyx-art: url(__ART__);
   --nyx-sky: var(--nyx-art) 100% 100% / var(--nyx-art-width) no-repeat;
   --nyx-cane: repeating-linear-gradient(-45deg, #d6405c 0 3px, #fff 3px 6px);
   --nyx-heat: linear-gradient(90deg, #3f9c7a, #e2b24a 60%, #d6405c) 0 / 100cqw 100%;
@@ -230,6 +229,10 @@ main[data-workspace-area="issues"] {
   & [data-sidebar-update] {
     flex: none;
     margin: 0;
+  }
+
+  & [data-sidebar-update] button:not(:hover) {
+    color: var(--sidebar-icon-color);
   }
 
   & [data-sidebar="menu"]::after {

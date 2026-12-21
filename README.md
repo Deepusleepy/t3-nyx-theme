@@ -18,7 +18,7 @@ A night-sky theme for [T3 Code](https://t3.codes). The background is a starry sk
 
 ## Nyx and Nyx Plus
 
-This repo includes four themes: Nyx, Nyx Plus, and the seasonal Nyxmas and Nyxmas Eve. You can install any of them and switch between them in the T3 theme picker.
+This repo includes three themes: Nyx, Nyx Plus, and the seasonal Nyxmas. You can install any of them and switch between them in the T3 theme picker.
 
 - **Nyx** changes only colors and the background.
 - **Nyx Plus** uses the same sky and adds two layout changes.
@@ -28,9 +28,9 @@ This repo includes four themes: Nyx, Nyx Plus, and the seasonal Nyxmas and Nyxma
 ![Nyx Plus sidebar](previews/plus-sidebar.png)
 ![Nyx Plus model picker](previews/plus-model-picker.png)
 
-## Nyxmas and Nyxmas Eve
+## Nyxmas
 
-Christmas versions of Nyx. **Nyxmas** is light, as if the night sky has turned into a snowy morning. **Nyxmas Eve** is dark, with the original Nyx aurora over snowy hills on Christmas Eve. Both keep the aurora and LED dots, and both have the same easter eggs.
+A Christmas version of Nyx with a light and a dark half, like T3's built-in themes. It follows your light or dark setting. The light half is a snowy morning, as if the night sky has turned to day. The dark half is Christmas Eve, with the original Nyx aurora over snowy hills. Both halves keep the aurora and LED dots, and both have the same easter eggs.
 
 - Gold stars, snowflakes, pine trees with lights, and presents in the snow.
 - Twinkling lights along the top of every chat.
@@ -46,10 +46,10 @@ Christmas versions of Nyx. **Nyxmas** is light, as if the night sky has turned i
 
 All motion stops when **Reduce motion** is on in your system settings.
 
-![Nyxmas new thread](previews/nyxmas-new-thread.png)
-![Nyxmas thread](previews/nyxmas-thread.png)
-![Nyxmas Eve new thread](previews/nyxmas-eve-new-thread.png)
-![Nyxmas Eve thread](previews/nyxmas-eve-thread.png)
+![Nyxmas light, new thread](previews/nyxmas-new-thread.png)
+![Nyxmas light, thread](previews/nyxmas-thread.png)
+![Nyxmas dark, new thread](previews/nyxmas-eve-new-thread.png)
+![Nyxmas dark, thread](previews/nyxmas-eve-thread.png)
 
 ## Install
 
@@ -69,18 +69,11 @@ curl -fsSL https://raw.githubusercontent.com/Deepusleepy/t3-nyx-theme/main/nyx-p
 t3 theme set nyx-plus.json
 ```
 
-Install Nyxmas:
+Install Nyxmas, light and dark together:
 
 ```sh
 curl -fsSL https://raw.githubusercontent.com/Deepusleepy/t3-nyx-theme/main/nyxmas.json -o nyxmas.json
 t3 theme set nyxmas.json
-```
-
-Install Nyxmas Eve:
-
-```sh
-curl -fsSL https://raw.githubusercontent.com/Deepusleepy/t3-nyx-theme/main/nyxmas-eve.json -o nyxmas-eve.json
-t3 theme set nyxmas-eve.json
 ```
 
 T3 applies the theme right away in both the desktop app and the browser. If you install more than one, the last one you set becomes active. To go back to the default theme, pick another theme in the theme picker or run `t3 theme set t3-chat`.
@@ -91,16 +84,16 @@ Paste this into a T3 Code thread:
 
 > Install a theme from https://github.com/Deepusleepy/t3-nyx-theme. Follow the "Instructions for agents" section of its README.
 
-Your agent will ask whether you want Nyx, Nyx Plus, Nyxmas, Nyxmas Eve, or more than one. Name your choice in the message to skip the question.
+Your agent will ask whether you want Nyx, Nyx Plus, Nyxmas, or more than one. Name your choice in the message to skip the question.
 
 ### Instructions for agents
 
-1. This repo has four themes. **Nyx** changes only colors and the background. **Nyx Plus** keeps the same sky and adds title-first sidebar rows and a compact model picker. **Nyxmas** is a light Christmas version of Nyx with snow, lights, and animated easter eggs. **Nyxmas Eve** is the dark version with the same easter eggs. They can be installed side by side.
-2. Unless the user already named "Nyx Plus", "plain Nyx", "Nyxmas", "Nyxmas Eve", or several of them, ask which they want. Saying "the Nyx theme" alone is not a choice, so ask. If they want more than one, ask which one to make active now.
-3. Download each chosen file from `https://raw.githubusercontent.com/Deepusleepy/t3-nyx-theme/main/nyx.json` `https://raw.githubusercontent.com/Deepusleepy/t3-nyx-theme/main/nyx-plus.json`, `https://raw.githubusercontent.com/Deepusleepy/t3-nyx-theme/main/nyxmas.json`, and `https://raw.githubusercontent.com/Deepusleepy/t3-nyx-theme/main/nyxmas-eve.json`.
-4. If the `t3` command is available, run `t3 theme set <path>` for each file. Otherwise call the `t3_theme_set` tool with `themeId` set to `"nyx"`, `"nyx-plus"`, `"nyxmas"`, or `"nyxmas-eve"` and the file JSON as `theme`.
+1. This repo has three themes. **Nyx** changes only colors and the background. **Nyx Plus** keeps the same sky and adds title-first sidebar rows and a compact model picker. **Nyxmas** is a Christmas version of Nyx with snow, lights, and animated easter eggs. One Nyxmas file holds both its light and dark halves. They can be installed side by side.
+2. Unless the user already named "Nyx Plus", "plain Nyx", "Nyxmas", or several of them, ask which they want. Saying "the Nyx theme" alone is not a choice, so ask. If they want more than one, ask which one to make active now.
+3. Download each chosen file from `https://raw.githubusercontent.com/Deepusleepy/t3-nyx-theme/main/nyx.json` `https://raw.githubusercontent.com/Deepusleepy/t3-nyx-theme/main/nyx-plus.json`, and `https://raw.githubusercontent.com/Deepusleepy/t3-nyx-theme/main/nyxmas.json`.
+4. If the `t3` command is available, run `t3 theme set <path>` for each file. Otherwise call the `t3_theme_set` tool with `themeId` set to `"nyx"`, `"nyx-plus"`, or `"nyxmas"` and the file JSON as `theme`.
 5. Each install switches T3 to that theme, so install the theme the user wants active last.
-6. Do not edit the JSON files. All three are close to T3's CSS size limit for themes.
+6. Do not edit the JSON files. They are generated by `build.py`.
 
 ## Requirements
 
@@ -109,14 +102,14 @@ Your agent will ask whether you want Nyx, Nyx Plus, Nyxmas, Nyxmas Eve, or more 
 
 ## Notes
 
-- Nyx, Nyx Plus, and Nyxmas Eve are dark only. Nyxmas is light only. Each keeps its look whatever your system appearance is.
+- Nyx and Nyx Plus are dark only and keep their look whatever your appearance setting is. Nyxmas follows your light or dark setting.
 - Panel translucency follows the **Glass opacity** slider in **Settings > Appearance**. Around 40% works best and matches the screenshots.
 - The sky background scales to any window size.
 - If a future T3 update changes its layout, affected touches fall back to T3's default look without breaking the app.
 
 ## Build it yourself
 
-`theme.css` holds the shared styles, `plus.css` adds the Nyx Plus layout, and `art.py` generates the sky. `xmas.css` holds the shared Christmas easter eggs, `nyxmas.css` and `eve.css` hold the light and dark surfaces, and `xmas_art.py` paints both skies. `xmas_art.py` also draws the hat, snowman, sleigh, lights, and snow caps into a hidden strip above the sky, so each theme stays under T3's size limit. `build.py` bundles everything into `nyx.json`, `nyx-plus.json`, `nyxmas.json`, and `nyxmas-eve.json`.
+`theme.css` holds the shared styles, `plus.css` adds the Nyx Plus layout, and `art.py` generates the sky. `xmas.css` holds the shared Christmas easter eggs, `nyxmas.css` and `eve.css` hold the light and dark surfaces, and `xmas_art.py` paints both skies. `xmas_art.py` also draws the hat, snowman, sleigh, lights, and snow caps into a hidden strip above the sky, so both halves share one set of sprites. `build.py` bundles everything into `nyx.json`, `nyx-plus.json`, and `nyxmas.json`.
 
 ```sh
 python3 -m venv .venv

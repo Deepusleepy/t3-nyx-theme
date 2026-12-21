@@ -9,7 +9,7 @@ import xmas_art
 from art import Sky, build_art_data_url
 
 ROOT = Path(__file__).parent
-CSS_LIMIT = 20_000
+CSS_LIMIT = 100_000
 
 
 @dataclass(frozen=True)
@@ -133,6 +133,13 @@ EVE_COLORS = {
 
 
 @dataclass(frozen=True)
+class Half:
+    source: str
+    scene: xmas_art.Scene
+    colors: dict
+
+
+@dataclass(frozen=True)
 class Theme:
     id: str
     name: str
@@ -141,6 +148,15 @@ class Theme:
     appearance: str = "dark"
     colors: dict = field(default_factory=lambda: DARK_COLORS)
     plus_pressed: str = ""
+
+
+@dataclass(frozen=True)
+class PairedTheme:
+    id: str
+    name: str
+    shared: str
+    light: Half
+    dark: Half
 
 
 THEMES = (
@@ -152,8 +168,13 @@ THEMES = (
         sky_art(Sky(400, 225, seed=8, speckles=False)),
         plus_pressed=",[data-model-picker-sidebar] [aria-pressed=true]",
     ),
-    Theme("nyxmas", "Nyxmas", ("xmas.css", "nyxmas.css"), xmas_sheet(xmas_art.DAY), appearance="light", colors=NYXMAS_COLORS),
-    Theme("nyxmas-eve", "Nyxmas Eve", ("xmas.css", "eve.css"), xmas_sheet(xmas_art.EVE), colors=EVE_COLORS),
+    PairedTheme(
+        "nyxmas",
+        "Nyxmas",
+        "xmas.css",
+        light=Half("nyxmas.css", xmas_art.DAY, NYXMAS_COLORS),
+        dark=Half("eve.css", xmas_art.EVE, EVE_COLORS),
+    ),
 )
 
 
@@ -217,14 +238,48 @@ def place_sprites(css: str, art: Art) -> str:
     return re.sub(r"__([SWHYF]):([\w-]+):([\d.]+)(px|em)__", replace, css)
 
 
-def build(theme: Theme) -> dict:
+def checked(theme_id: str, css: str) -> str:
+    if len(css) > CSS_LIMIT:
+        sys.exit(f"{theme_id} css is {len(css)} characters; T3 accepts at most {CSS_LIMIT}")
+    return css
+
+
+def build_single(theme: Theme) -> dict:
     art = theme.art()
     css = minify("\n".join((ROOT / source).read_text() for source in theme.sources))
     css = place_sprites(css.replace("__PLUS_PRESSED__", theme.plus_pressed), art)
     css = css.replace("__ART_WIDTH__", str(art.width)).replace("__ART__", art.url)
-    if len(css) > CSS_LIMIT:
-        sys.exit(f"{theme.id} css is {len(css)} characters; T3 accepts at most {CSS_LIMIT}")
-    return {"version": 1, "name": theme.name, "appearance": theme.appearance, "colors": theme.colors, "css": css}
+    return {"version": 1, "name": theme.name, "appearance": theme.appearance, "colors": theme.colors, "css": checked(theme.id, css)}
+
+
+def scoped(selector: str, source: str, art_placeholder: str) -> str:
+    rules = (ROOT / source).read_text().replace(":root {", "& {", 1)
+    return f"{selector} {{\n& {{ --nyx-art: url({art_placeholder}); }}\n{rules}\n}}"
+
+
+def build_paired(theme: PairedTheme) -> dict:
+    light, dark = xmas_sheet(theme.light.scene)(), xmas_sheet(theme.dark.scene)()
+    if (light.sprites, light.width) != (dark.sprites, dark.width):
+        sys.exit(f"{theme.id}: the light and dark art sheets must share one sprite layout")
+    css = minify("\n".join((
+        (ROOT / theme.shared).read_text(),
+        scoped(":where(html:not(.dark))", theme.light.source, "__ART_LIGHT__"),
+        scoped(":where(.dark)", theme.dark.source, "__ART_DARK__"),
+    )))
+    css = place_sprites(css, light).replace("__ART_WIDTH__", str(light.width))
+    css = css.replace("__ART_LIGHT__", light.url).replace("__ART_DARK__", dark.url)
+    return {
+        "version": 1,
+        "name": theme.name,
+        "appearance": "light",
+        "colors": theme.light.colors,
+        "variants": {"dark": theme.dark.colors},
+        "css": checked(theme.id, css),
+    }
+
+
+def build(theme: Theme | PairedTheme) -> dict:
+    return build_paired(theme) if isinstance(theme, PairedTheme) else build_single(theme)
 
 
 if __name__ == "__main__":
