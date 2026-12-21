@@ -90,7 +90,11 @@ main[data-workspace-area="issues"] {
 }
 
 [data-chat-canvas]:not(:has(.messages-timeline-scroll)) {
-  & [class~="group/draft-hero"]::before {
+  & .max-w-5xl.flex-col {
+    position: relative;
+  }
+
+  & .max-w-5xl.flex-col::before {
     content: "T3";
     position: absolute;
     left: 0;
@@ -112,7 +116,7 @@ main[data-workspace-area="issues"] {
     pointer-events: none;
   }
 
-  & [class~="group/draft-hero"]::after {
+  & .max-w-5xl.flex-col::after {
     content: "";
     position: absolute;
     left: 50%;
@@ -247,10 +251,11 @@ main[data-workspace-area="issues"] {
   }
 }
 
-[data-thread-terminal-drawer] {
+[data-thread-terminal-drawer][data-terminal-owner] {
   mix-blend-mode: screen;
 }
 
-[data-chat-column] > div > div:has(> [data-thread-terminal-drawer]) {
-  background: #04030f73;
+:has(> [data-thread-terminal-drawer][data-terminal-owner]) {
+  background: var(--nyx-grid), radial-gradient(at 100% 0, #7f6cf066, transparent), #04030f73;
+  background-attachment: fixed, fixed, scroll;
 }
