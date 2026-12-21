@@ -273,7 +273,8 @@ main[data-workspace-area="issues"] {
 }
 
 [data-user-message-bubble]::before,
-[data-slot="composer-shell"]::after,
+[data-slot="composer-shell"]:not(:has([data-chat-composer-main-surface]))::after,
+:has(> [data-chat-composer-main-surface])::after,
 [data-app-modal]::before,
 :has(> [data-thread-details-card])::before {
   content: "";
