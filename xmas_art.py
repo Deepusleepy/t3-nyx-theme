@@ -4,7 +4,7 @@ import io
 from dataclasses import dataclass
 
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageEnhance, ImageFilter
 
 from art import BAYER_8, SUPERSAMPLE, hex_rgb, lerp
 
@@ -151,6 +151,8 @@ SLEIGH_FRAME_W, SLEIGH_FRAME_H = 50, 11
 LIGHT_BULBS = ((6, RED), (19, GOLD), (31, "#4fae84"), (44, "#7f97ff"))
 LIGHTS_W, LIGHTS_H = 50, 8
 CAP_H = 5
+GLASS_BLUR, GLASS_SATURATION = 2.9, 1.1
+TWINKLE_FRAME_MS, GALLOP_FRAME_MS = 1200, 120
 
 
 @dataclass(frozen=True)
@@ -343,7 +345,7 @@ def lights_tiles():
         for dx, dy in ((-1, 1), (2, 1), (-1, 2), (2, 2), (0, 3), (1, 3)):
             if y + dy < LIGHTS_H:
                 glow[y + dy][x + dx] = halo
-    return [["".join(r) * (SKY_W // LIGHTS_W) for r in g] for g in (base, glow_a, glow_b)], colors
+    return [["".join(r) for r in g] for g in (base, glow_a, glow_b)], colors
 
 
 def snow_cap(rng):
@@ -356,9 +358,51 @@ def snow_cap(rng):
     return ["".join(r) for r in rows]
 
 
+def webp_url(buffer):
+    return "data:image/webp;base64," + base64.b64encode(buffer.getvalue()).decode()
+
+
+def data_url(frames, **options):
+    images = [Image.fromarray(frame.astype(np.uint8), "RGBA") for frame in frames]
+    buffer = io.BytesIO()
+    images[0].save(buffer, "WEBP", lossless=True, quality=100, method=6, save_all=len(images) > 1, append_images=images[1:], **options)
+    return webp_url(buffer)
+
+
+def looping(frames, colors, frame_ms):
+    drawn = []
+    for rows in frames:
+        c = Canvas(np.zeros((len(rows), len(rows[0]), 4)))
+        c.draw(rows, 0, 0, colors)
+        drawn.append(c.px)
+    return data_url(drawn, duration=frame_ms, loop=0, minimize_size=True)
+
+
+def sleigh_colors(scene: Scene):
+    deer, deer_shade = scene.deer
+    return {**SLEIGH_COLORS, "a": deer, "A": deer_shade}
+
+
+def twinkling_lights():
+    (_, *glows), colors = lights_tiles()
+    return looping(glows, colors, TWINKLE_FRAME_MS)
+
+
+def galloping_sleigh(scene: Scene):
+    return looping([sleigh_frame(i) for i in range(len(DEER_LEGS))], sleigh_colors(scene), GALLOP_FRAME_MS)
+
+
+def blurred(sky_pixels):
+    sky = Image.fromarray(sky_pixels.astype(np.uint8), "RGB")
+    soft = ImageEnhance.Color(sky.filter(ImageFilter.GaussianBlur(GLASS_BLUR))).enhance(GLASS_SATURATION)
+    buffer = io.BytesIO()
+    soft.resize((SKY_W // 5, SKY_H // 5), Image.Resampling.BOX).save(buffer, "WEBP", quality=90, method=6)
+    return webp_url(buffer)
+
+
 def build(scene: Scene):
     rng = np.random.default_rng(12)
-    strip_h = 48
+    strip_h = 40
     sheet = np.zeros((strip_h + SKY_H, SKY_W, 4))
     c = Canvas(sheet)
     sprites = {}
@@ -371,22 +415,18 @@ def build(scene: Scene):
     hat_outline, snowman_outline = scene.outline
     place("hat", HAT, 0, 0, HAT_COLORS, hat_outline)
     place("snowman", SNOWMAN, 24, 0, SNOWMAN_COLORS, snowman_outline)
-    for i in range(4):
-        deer, deer_shade = scene.deer
-        c.draw(sleigh_frame(i), 38 + i * SLEIGH_FRAME_W, 0, {**SLEIGH_COLORS, "a": deer, "A": deer_shade})
-    sprites["sleigh"] = Sprite(38, 0, SLEIGH_FRAME_W, SLEIGH_FRAME_H)
+    place("sleigh", sleigh_frame(0), 38, 0, sleigh_colors(scene))
     tiles, light_colors = lights_tiles()
-    for i, (name, rows) in enumerate(zip(("lights", "glow-a", "glow-b"), tiles)):
-        place(name, rows, 0, 16 + i * LIGHTS_H, light_colors)
+    for i, (name, rows) in enumerate(zip(("lights", "glow"), tiles)):
+        place(name, [row * (SKY_W // LIGHTS_W) for row in rows], 0, 16 + i * LIGHTS_H, light_colors)
     cap, cap_edge = scene.cap
-    place("cap", snow_cap(rng), 0, 40, {"c": cap, "e": cap_edge})
-    sheet[strip_h:, :, :3] = sky_scene(scene, rng)
+    place("cap", snow_cap(rng), 0, 32, {"c": cap, "e": cap_edge})
+    sky = sky_scene(scene, rng)
+    sheet[strip_h:, :, :3] = sky
     sheet[strip_h:, :, 3] = 255
-    buffer = io.BytesIO()
-    Image.fromarray(sheet.astype(np.uint8), "RGBA").save(buffer, "WEBP", lossless=True, quality=100, method=6, exact=True)
-    return "data:image/webp;base64," + base64.b64encode(buffer.getvalue()).decode(), sprites, sheet.shape[1], sheet.shape[0]
+    return data_url([sheet], exact=True), sprites, sheet.shape[1], blurred(sky)
 
 
 if __name__ == "__main__":
-    url, sprites, w, h = build(EVE if "eve" in sys.argv else DAY)
-    print(len(url), w, h, sprites)
+    url, sprites, width, blur_url = build(EVE if "eve" in sys.argv else DAY)
+    print(len(url), len(blur_url), width, sprites)

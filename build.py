@@ -18,6 +18,7 @@ class Art:
     url: str
     width: int
     sprites: dict = field(default_factory=dict)
+    blur_url: str = ""
 
 
 def sky_art(sky: Sky) -> Callable[[], Art]:
@@ -26,8 +27,8 @@ def sky_art(sky: Sky) -> Callable[[], Art]:
 
 def xmas_sheet(scene: xmas_art.Scene) -> Callable[[], Art]:
     def build_sheet() -> Art:
-        url, sprites, width, _ = xmas_art.build(scene)
-        return Art(url, width, sprites)
+        url, sprites, width, blur_url = xmas_art.build(scene)
+        return Art(url, width, sprites, blur_url)
 
     return build_sheet
 
@@ -194,6 +195,10 @@ SHORT_VARIABLES = {
     "--nyx-shine": "--h",
     "--nyx-cane": "--c",
     "--nyx-cap": "--p",
+    "--nyx-haze": "--hz",
+    "--nyx-sheen": "--sn",
+    "--nyx-side": "--sd",
+    "--nyx-blur": "--bl",
 }
 
 
@@ -225,7 +230,7 @@ def minify(css: str) -> str:
     for i, long_name in enumerate(long_names):
         css = css.replace(long_name, f"--n{chr(97 + i)}")
     css = re.sub(r"(?<=[{};,])&(?: |(?=>))", "", css)
-    css = re.sub(r"\bnyx-(twinkle|wiggle|fly|gallop|fall|hop|jingle)\b", lambda m: "k" + m.group(1)[0] + m.group(1)[-1], css)
+    css = re.sub(r"\bnyx-(wiggle|fly|fall|hop|jingle)\b", lambda m: "k" + m.group(1)[0] + m.group(1)[-1], css)
     css = re.sub(r"\x00(\d+)\x00", lambda m: strings[int(m.group(1))], css)
     return css.strip()
 
@@ -239,9 +244,9 @@ def place_sprites(css: str, art: Art) -> str:
         sprite = art.sprites[name]
         if kind == "S":
             return f"var(--a) {number(-sprite.x * scale, unit)} {number(-sprite.y * scale, unit)}/{number(art.width * scale, unit)} auto"
-        return number({"W": sprite.w, "H": sprite.h, "Y": -sprite.y, "F": -(sprite.x + sprite.w * 4)}[kind] * scale, unit)
+        return number({"W": sprite.w, "H": sprite.h}[kind] * scale, unit)
 
-    return re.sub(r"__([SWHYF]):([\w-]+):([\d.]+)(px|em)__", replace, css)
+    return re.sub(r"__([SWH]):([\w-]+):([\d.]+)(px|em)__", replace, css)
 
 
 def checked(theme: "Theme | PairedTheme", css: str) -> str:
@@ -260,9 +265,9 @@ def build_single(theme: Theme) -> dict:
     return {"version": 1, "name": theme.name, "appearance": theme.appearance, "colors": theme.colors, "css": checked(theme, css)}
 
 
-def scoped(selector: str, source: str, art_placeholder: str) -> str:
-    rules = (ROOT / source).read_text().replace(":root {", "& {", 1)
-    return f"{selector} {{\n& {{ --nyx-art: url({art_placeholder}); }}\n{rules}\n}}"
+def scoped(selector: str, half: Half, name: str) -> str:
+    rules = (ROOT / half.source).read_text().replace(":root {", "& {", 1)
+    return f"{selector} {{\n& {{ --nyx-art: url(__ART_{name}__); --nyx-blur: url(__BLUR_{name}__); --nyx-gallop: url(__GALLOP_{name}__); }}\n{rules}\n}}"
 
 
 def build_paired(theme: PairedTheme) -> dict:
@@ -271,11 +276,20 @@ def build_paired(theme: PairedTheme) -> dict:
         sys.exit(f"{theme.id}: the light and dark art sheets must share one sprite layout")
     css = minify("\n".join((
         (ROOT / theme.shared).read_text(),
-        scoped(":where(html:not(.dark))", theme.light.source, "__ART_LIGHT__"),
-        scoped(":where(.dark)", theme.dark.source, "__ART_DARK__"),
+        scoped(":where(html:not(.dark))", theme.light, "LIGHT"),
+        scoped(":where(.dark)", theme.dark, "DARK"),
     )))
     css = place_sprites(css, light).replace("__ART_WIDTH__", str(light.width))
-    css = css.replace("__ART_LIGHT__", light.url).replace("__ART_DARK__", dark.url)
+    for placeholder, url in {
+        "__ART_LIGHT__": light.url,
+        "__ART_DARK__": dark.url,
+        "__BLUR_LIGHT__": light.blur_url,
+        "__BLUR_DARK__": dark.blur_url,
+        "__GALLOP_LIGHT__": xmas_art.galloping_sleigh(theme.light.scene),
+        "__GALLOP_DARK__": xmas_art.galloping_sleigh(theme.dark.scene),
+        "__TWINKLE__": xmas_art.twinkling_lights(),
+    }.items():
+        css = css.replace(placeholder, url)
     return {
         "version": 1,
         "name": theme.name,
