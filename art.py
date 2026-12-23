@@ -3,9 +3,15 @@ import io
 from dataclasses import dataclass
 
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageEnhance, ImageFilter
 
 SUPERSAMPLE = 3
+
+
+GLASS_BLUR, GLASS_SATURATION = 2.9, 1.1
+BLUR_SHRINK = 5
+BLEND_STEPS = 3
+VIVIDNESS = 1.12
 
 
 @dataclass(frozen=True)
@@ -13,7 +19,9 @@ class Sky:
     width: int
     height: int
     seed: int
-    speckles: bool
+    blend_reach: int = 75
+    dither_strength: int = 16
+
 
 PALETTE_HEX = [
     "#000000", "#0b0b26", "#15174a", "#22246e", "#302f94", "#3f3cb4",
@@ -33,12 +41,29 @@ def hex_rgb(value: str) -> np.ndarray:
     return np.array([int(value[i:i + 2], 16) for i in (1, 3, 5)], float)
 
 
-PALETTE = np.stack([hex_rgb(h) for h in PALETTE_HEX])
-
-
 def lerp(a, b, t):
     t = np.clip(t, 0, 1)
     return a + (b - a) * (t[..., None] if np.ndim(t) else t)
+
+
+def blended_palette(colors, reach: float) -> np.ndarray:
+    base = [hex_rgb(c) for c in colors]
+    blends = [
+        lerp(a, b, step / BLEND_STEPS)
+        for i, a in enumerate(base) for b in base[i + 1:]
+        if np.linalg.norm(a - b) < reach
+        for step in range(1, BLEND_STEPS)
+    ]
+    return np.unique(np.round(np.array(base + blends)), axis=0)
+
+
+def dithered(img: np.ndarray, palette: np.ndarray, strength: float) -> np.ndarray:
+    height, width = img.shape[:2]
+    threshold = np.tile(BAYER_8, (height // 8 + 1, width // 8 + 1))[:height, :width]
+    gray = img.mean(-1, keepdims=True)
+    jittered = gray + (img - gray) * VIVIDNESS + threshold[..., None] * strength
+    nearest = [((row[:, None, :] - palette[None]) ** 2).sum(-1).argmin(-1) for row in jittered]
+    return palette[np.stack(nearest)]
 
 
 def paint_sky(sky: Sky) -> np.ndarray:
@@ -71,36 +96,37 @@ def paint_sky(sky: Sky) -> np.ndarray:
     return img.reshape(sky.height, SUPERSAMPLE, sky.width, SUPERSAMPLE, 3).mean(axis=(1, 3))
 
 
-def dither(img: np.ndarray, sky: Sky) -> np.ndarray:
-    height, width = sky.height, sky.width
-    rng = np.random.default_rng(sky.seed)
-    threshold = np.tile(BAYER_8, (height // 8 + 1, width // 8 + 1))[:height, :width]
-    jittered = img + threshold[..., None] * 38
-    indices = ((jittered[:, :, None, :] - PALETTE[None, None]) ** 2).sum(-1).argmin(-1).astype(np.uint8)
-
-    dark = img.sum(-1) < 40
-    if sky.speckles:
-        speck = dark & (rng.random((height, width)) < 0.009)
-        indices[speck] = rng.choice([1, 2, 3, 14], size=speck.sum())
+def add_stars(pixels: np.ndarray, dark: np.ndarray, seed: int) -> None:
+    height, width = dark.shape
+    rng = np.random.default_rng(seed)
+    colors = np.stack([hex_rgb(h) for h in PALETTE_HEX])
+    speck = dark & (rng.random((height, width)) < 0.009)
+    pixels[speck] = colors[rng.choice([1, 2, 3, 14], size=speck.sum())]
     stars = dark & (rng.random((height, width)) < 0.0022)
-    indices[stars] = rng.choice([8, 9, 15], size=stars.sum())
+    pixels[stars] = colors[rng.choice([8, 9, 15], size=stars.sum())]
     for _ in range(10):
         y, x = rng.integers(3, int(height * 0.6)), rng.integers(3, width - 3)
         if dark[y, x]:
-            indices[y, x] = 15
+            pixels[y, x] = colors[15]
             for dy, dx in ((0, 1), (0, -1), (1, 0), (-1, 0)):
-                indices[y + dy, x + dx] = 9
-    return indices
+                pixels[y + dy, x + dx] = colors[9]
 
 
-def encode_webp(indices: np.ndarray) -> bytes:
-    image = Image.fromarray(indices, "P")
-    image.putpalette([int(c) for rgb in PALETTE for c in rgb])
+def webp_url(image: Image.Image, **options) -> str:
     buffer = io.BytesIO()
-    image.convert("RGB").save(buffer, "WEBP", lossless=True, quality=100, method=6, exact=True)
-    return buffer.getvalue()
+    image.save(buffer, "WEBP", method=6, **options)
+    return "data:image/webp;base64," + base64.b64encode(buffer.getvalue()).decode()
 
 
-def build_art_data_url(sky: Sky) -> str:
-    webp = encode_webp(dither(paint_sky(sky), sky))
-    return "data:image/webp;base64," + base64.b64encode(webp).decode()
+def blurred_url(pixels: np.ndarray) -> str:
+    sky = Image.fromarray(pixels.astype(np.uint8), "RGB")
+    soft = ImageEnhance.Color(sky.filter(ImageFilter.GaussianBlur(GLASS_BLUR))).enhance(GLASS_SATURATION)
+    return webp_url(soft.resize((sky.width // BLUR_SHRINK, sky.height // BLUR_SHRINK), Image.Resampling.BOX), quality=90)
+
+
+def build_art_urls(sky: Sky) -> tuple[str, str]:
+    painted = paint_sky(sky)
+    pixels = dithered(painted, blended_palette(PALETTE_HEX, sky.blend_reach), sky.dither_strength)
+    add_stars(pixels, dark=painted.sum(-1) < 40, seed=sky.seed)
+    image = Image.fromarray(pixels.astype(np.uint8), "RGB")
+    return webp_url(image, lossless=True, quality=100, exact=True), blurred_url(pixels)

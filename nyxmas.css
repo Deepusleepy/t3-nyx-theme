@@ -54,3 +54,7 @@
   color: #2e3150;
   box-shadow: inset 0 -8px 12px -10px #5b6be08c, inset 0 1px 0 #fff;
 }
+
+[data-slot="switch"][data-checked] {
+  box-shadow: inset 0 0 0 1.5px #d6405c;
+}

@@ -6,10 +6,9 @@ from pathlib import Path
 from typing import Callable
 
 import xmas_art
-from art import Sky, build_art_data_url
+from art import Sky, build_art_urls
 
 ROOT = Path(__file__).parent
-OLDER_NIGHTLY_CSS_LIMIT = 20_000
 CSS_LIMIT = 100_000
 
 
@@ -21,8 +20,10 @@ class Art:
     blur_url: str = ""
 
 
-def sky_art(sky: Sky) -> Callable[[], Art]:
-    return lambda: Art(build_art_data_url(sky), sky.width)
+def night_sky() -> Art:
+    sky = Sky(480, 270, seed=7)
+    url, blur_url = build_art_urls(sky)
+    return Art(url, sky.width, blur_url=blur_url)
 
 
 def xmas_sheet(scene: xmas_art.Scene) -> Callable[[], Art]:
@@ -150,7 +151,6 @@ class Theme:
     appearance: str = "dark"
     colors: dict = field(default_factory=lambda: DARK_COLORS)
     plus_pressed: str = ""
-    css_limit: int = OLDER_NIGHTLY_CSS_LIMIT
 
 
 @dataclass(frozen=True)
@@ -160,16 +160,15 @@ class PairedTheme:
     shared: str
     light: Half
     dark: Half
-    css_limit: int = CSS_LIMIT
 
 
 THEMES = (
-    Theme("nyx", "Nyx", ("theme.css",), sky_art(Sky(480, 270, seed=7, speckles=True))),
+    Theme("nyx", "Nyx", ("theme.css",), night_sky),
     Theme(
         "nyx-plus",
         "Nyx Plus",
         ("theme.css", "plus.css"),
-        sky_art(Sky(400, 225, seed=8, speckles=False)),
+        night_sky,
         plus_pressed=",[data-model-picker-sidebar] [aria-pressed=true]",
     ),
     PairedTheme(
@@ -250,8 +249,8 @@ def place_sprites(css: str, art: Art) -> str:
 
 
 def checked(theme: "Theme | PairedTheme", css: str) -> str:
-    if len(css) > theme.css_limit:
-        sys.exit(f"{theme.id} css is {len(css)} characters; its limit is {theme.css_limit}")
+    if len(css) > CSS_LIMIT:
+        sys.exit(f"{theme.id} css is {len(css)} characters; the limit is {CSS_LIMIT}")
     if "__" in re.sub(r"url\(data:[^)]*\)", "", css):
         sys.exit(f"{theme.id} css has an unexpanded placeholder")
     return css
@@ -261,7 +260,7 @@ def build_single(theme: Theme) -> dict:
     art = theme.art()
     css = minify("\n".join((ROOT / source).read_text() for source in theme.sources))
     css = place_sprites(css.replace("__PLUS_PRESSED__", theme.plus_pressed), art)
-    css = css.replace("__ART_WIDTH__", str(art.width)).replace("__ART__", art.url)
+    css = css.replace("__ART_WIDTH__", str(art.width)).replace("__ART__", art.url).replace("__BLUR__", art.blur_url)
     return {"version": 1, "name": theme.name, "appearance": theme.appearance, "colors": theme.colors, "css": checked(theme, css)}
 
 

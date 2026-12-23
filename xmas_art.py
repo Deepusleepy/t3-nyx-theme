@@ -1,12 +1,10 @@
-import base64
 import sys
-import io
 from dataclasses import dataclass
 
 import numpy as np
-from PIL import Image, ImageEnhance, ImageFilter
+from PIL import Image
 
-from art import BAYER_8, SUPERSAMPLE, hex_rgb, lerp
+from art import BAYER_8, SUPERSAMPLE, blended_palette, blurred_url, dithered, hex_rgb, lerp, webp_url
 
 SKY_W, SKY_H = 400, 225
 
@@ -24,7 +22,8 @@ class Scene:
     stops: tuple
     curtain: str
     palette: tuple
-    jitter: float
+    blend_reach: float
+    dither_strength: float
     quiet: float
     stars: tuple
     flakes: int
@@ -46,7 +45,8 @@ DAY = Scene(
     curtain="#b39aee",
     palette=("#f4f6fd", "#eceefb", "#e2e6fa", "#d9def7", "#cfd2f6", "#c9c3fa", "#b4aaff",
              "#8ea3ff", "#a2b2f6", "#b39aee", "#9c8ef0", "#dca8e2", "#ebe2f6", "#ffffff"),
-    jitter=16,
+    blend_reach=60,
+    dither_strength=7,
     quiet=0.25,
     stars=(GOLD, GOLD_DARK, "#9c8ef0"),
     flakes=4,
@@ -68,7 +68,8 @@ EVE = Scene(
     curtain="#7d45c2",
     palette=("#000000", "#0b0b26", "#15174a", "#22246e", "#302f94", "#3f3cb4", "#4f5bd6", "#6f8cff",
              "#8a7fe8", "#b4aaff", "#5a35a0", "#7d45c2", "#a552c8", "#d06cc6", "#2a1d5c", "#eef0ff"),
-    jitter=28,
+    blend_reach=75,
+    dither_strength=16,
     quiet=0.12,
     stars=("#b4aaff", "#eef0ff", "#8a7fe8", GOLD),
     flakes=4,
@@ -151,7 +152,6 @@ SLEIGH_FRAME_W, SLEIGH_FRAME_H = 50, 11
 LIGHT_BULBS = ((6, RED), (19, GOLD), (31, "#4fae84"), (44, "#7f97ff"))
 LIGHTS_W, LIGHTS_H = 50, 8
 CAP_H = 5
-GLASS_BLUR, GLASS_SATURATION = 2.9, 1.1
 TWINKLE_FRAME_MS, GALLOP_FRAME_MS = 1200, 120
 
 
@@ -218,10 +218,7 @@ class Canvas:
 
 def sky_scene(scene: Scene, rng):
     img, band = paint(scene)
-    palette = np.stack([hex_rgb(c) for c in scene.palette])
-    threshold = np.tile(BAYER_8, (SKY_H // 8 + 1, SKY_W // 8 + 1))[:SKY_H, :SKY_W]
-    jittered = img + threshold[..., None] * scene.jitter
-    out = palette[((jittered[:, :, None, :] - palette[None, None]) ** 2).sum(-1).argmin(-1)]
+    out = dithered(img, blended_palette(scene.palette, scene.blend_reach), scene.dither_strength)
     c = Canvas(out)
     quiet = band < scene.quiet
 
@@ -358,24 +355,14 @@ def snow_cap(rng):
     return ["".join(r) for r in rows]
 
 
-def webp_url(buffer):
-    return "data:image/webp;base64," + base64.b64encode(buffer.getvalue()).decode()
-
-
-def data_url(frames, **options):
-    images = [Image.fromarray(frame.astype(np.uint8), "RGBA") for frame in frames]
-    buffer = io.BytesIO()
-    images[0].save(buffer, "WEBP", lossless=True, quality=100, method=6, save_all=len(images) > 1, append_images=images[1:], **options)
-    return webp_url(buffer)
-
-
 def looping(frames, colors, frame_ms):
     drawn = []
     for rows in frames:
         c = Canvas(np.zeros((len(rows), len(rows[0]), 4)))
         c.draw(rows, 0, 0, colors)
         drawn.append(c.px)
-    return data_url(drawn, duration=frame_ms, loop=0, minimize_size=True)
+    first, *rest = (Image.fromarray(frame.astype(np.uint8), "RGBA") for frame in drawn)
+    return webp_url(first, lossless=True, quality=100, save_all=True, append_images=rest, duration=frame_ms, loop=0, minimize_size=True)
 
 
 def sleigh_colors(scene: Scene):
@@ -390,14 +377,6 @@ def twinkling_lights():
 
 def galloping_sleigh(scene: Scene):
     return looping([sleigh_frame(i) for i in range(len(DEER_LEGS))], sleigh_colors(scene), GALLOP_FRAME_MS)
-
-
-def blurred(sky_pixels):
-    sky = Image.fromarray(sky_pixels.astype(np.uint8), "RGB")
-    soft = ImageEnhance.Color(sky.filter(ImageFilter.GaussianBlur(GLASS_BLUR))).enhance(GLASS_SATURATION)
-    buffer = io.BytesIO()
-    soft.resize((SKY_W // 5, SKY_H // 5), Image.Resampling.BOX).save(buffer, "WEBP", quality=90, method=6)
-    return webp_url(buffer)
 
 
 def build(scene: Scene):
@@ -424,7 +403,8 @@ def build(scene: Scene):
     sky = sky_scene(scene, rng)
     sheet[strip_h:, :, :3] = sky
     sheet[strip_h:, :, 3] = 255
-    return data_url([sheet], exact=True), sprites, sheet.shape[1], blurred(sky)
+    image = Image.fromarray(sheet.astype(np.uint8), "RGBA")
+    return webp_url(image, lossless=True, quality=100, exact=True), sprites, sheet.shape[1], blurred_url(sky)
 
 
 if __name__ == "__main__":
