@@ -22,11 +22,8 @@
   --nyx-blend: multiply;
   --nyx-pane: #fff;
   --nyx-mark-fx: drop-shadow(0 0.015em 0 #8fa1e4) drop-shadow(0 0.08em 0.12em #4a5cc240);
-}
-
-[data-slot="sidebar-inner"] {
-  background: color-mix(in srgb, #fff max(36%, var(--glass-opacity) * 1.9 - 90%), transparent);
-  backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturation));
+  --nyx-side: color-mix(in srgb, #fff max(36%, var(--glass-opacity) * 1.9 - 90%), transparent);
+  --nyx-sheen: #8e9bf01c, transparent 60%;
 }
 
 [data-chat-canvas]:has(.messages-timeline-scroll):not([data-side-chat-pane] *) {
@@ -47,7 +44,7 @@
 [data-chat-canvas] [data-slot="composer-host"]::before,
 [data-composer-banner-surface="attached"]:not([data-variant="warning"], [data-variant="error"])::before,
 [data-chat-composer-stack]:has([data-composer-banner-surface="attached"]) [data-chat-composer-main-surface] {
-  background-image: linear-gradient(90deg, #8e9bf01c, transparent 60%);
+  background-image: linear-gradient(90deg, var(--nyx-sheen));
   box-shadow: inset 0 1px 0 #fff, inset 0 -16px 26px -22px #5b6be055, 0 22px 44px -26px #2f3c9a66;
 }
 

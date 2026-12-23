@@ -3,6 +3,7 @@
   --nyx-dot: calc(var(--nyx-art-width) / __ART_WIDTH__);
   --nyx-grid: linear-gradient(90deg, var(--nyx-line) 1px, transparent 0) 100% 100% / var(--nyx-dot) var(--nyx-dot), linear-gradient(0deg, var(--nyx-line) 1px, transparent 0) 100% 100% / var(--nyx-dot) var(--nyx-dot);
   --nyx-sky: var(--nyx-art) 100% 100% / var(--nyx-art-width) no-repeat;
+  --nyx-haze: linear-gradient(color-mix(in srgb, var(--nyx-line) 37%, transparent) 0 0), var(--nyx-blur) 100% 100% / var(--nyx-art-width) no-repeat fixed var(--nyx-base);
   --nyx-cane: repeating-linear-gradient(-45deg, #d6405c 0 3px, #fff 3px 6px);
   --nyx-heat: linear-gradient(90deg, #3f9c7a, #e2b24a 60%, #d6405c) 0 / 100cqw 100%;
 }
@@ -29,6 +30,10 @@
   & > * {
     image-rendering: auto;
   }
+}
+
+[data-slot="sidebar-inner"] {
+  background: linear-gradient(var(--nyx-side) 0 0), var(--nyx-haze);
 }
 
 [data-chat-canvas],
@@ -94,14 +99,11 @@ main[data-workspace-area="issues"] {
   }
 
   &::after {
-    background: __S:glow-a:3px__ repeat-x;
-    animation: nyx-twinkle 2.4s steps(1) infinite;
-  }
-}
+    background: __S:glow:3px__ repeat-x;
 
-@keyframes nyx-twinkle {
-  50% {
-    background-position-y: __Y:glow-b:3px__;
+    @media (prefers-reduced-motion: no-preference) {
+      background: url(__TWINKLE__) 0 0 / 150px repeat-x;
+    }
   }
 }
 
@@ -151,8 +153,16 @@ main[data-workspace-area="issues"] {
     animation: nyx-wiggle 0.6s ease-in-out 2;
   }
 
-  & [data-slot="composer-host"]::before {
-    background-color: color-mix(in srgb, var(--nyx-pane) max(62%, var(--glass-opacity)), #0000);
+  & [data-slot="composer-host"]::before,
+  & [data-composer-banner-surface="attached"]:not([data-variant="warning"], [data-variant="error"])::before,
+  & [data-chat-composer-stack]:has([data-composer-banner-surface="attached"]) [data-chat-composer-main-surface] {
+    background: linear-gradient(90deg, var(--nyx-sheen)), linear-gradient(color-mix(in srgb, var(--nyx-pane) max(62%, var(--glass-opacity)), #0000) 0 0), var(--nyx-haze);
+    backdrop-filter: none;
+  }
+
+  & [data-thread-details-card] {
+    background: radial-gradient(at 100% 0, var(--nyx-aurora), transparent 80%), linear-gradient(color-mix(in srgb, var(--popover) 18%, color-mix(in srgb, var(--popover) var(--glass-opacity), transparent)) 0 0), var(--nyx-haze);
+    backdrop-filter: none;
   }
 }
 
@@ -181,8 +191,12 @@ main[data-workspace-area="issues"] {
     height: __H:sleigh:3px__;
     background: __S:sleigh:3px__;
     image-rendering: pixelated;
-    animation: nyx-fly 32s linear infinite, nyx-gallop 0.48s steps(4) infinite;
+    animation: nyx-fly 32s infinite;
     pointer-events: none;
+
+    @media (prefers-reduced-motion: no-preference) {
+      background: var(--nyx-gallop) 0 0 / 100% 100%;
+    }
   }
 
   &::after {
@@ -192,7 +206,7 @@ main[data-workspace-area="issues"] {
     inset: -240px 0 0;
     --f: at 4px 4px, #0000 75%;
     background: conic-gradient(var(--f), #fff 0) 13px 37px / 97px 120px, conic-gradient(var(--f), var(--nyx-flake) 0) 14px 38px / 97px 120px, conic-gradient(var(--f), #fff 0) 61px 5px / 71px 80px, conic-gradient(var(--f), #fff 0) 40px 90px / 157px 240px, conic-gradient(var(--f), var(--nyx-flake) 0) 41px 91px / 157px 240px;
-    animation: nyx-fall 30s linear infinite;
+    animation: nyx-fall 30s steps(480) infinite;
     opacity: var(--nyx-snow);
     pointer-events: none;
   }
@@ -201,17 +215,12 @@ main[data-workspace-area="issues"] {
 @keyframes nyx-fly {
   0% {
     translate: -200px;
+    animation-timing-function: steps(480);
   }
 
   25%,
   100% {
     translate: 105vw -18vh;
-  }
-}
-
-@keyframes nyx-gallop {
-  to {
-    background-position-x: __F:sleigh:3px__;
   }
 }
 
@@ -434,10 +443,8 @@ span[class~="h-[3px]"] {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  @keyframes nyx-twinkle {}
   @keyframes nyx-wiggle {}
   @keyframes nyx-fly {}
-  @keyframes nyx-gallop {}
   @keyframes nyx-fall {}
   @keyframes nyx-hop {}
   @keyframes nyx-jingle {}
