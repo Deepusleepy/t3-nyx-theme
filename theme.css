@@ -5,6 +5,8 @@
   --nyx-sheen-edge: inset 0 -14px 22px -16px #7864ff8c, inset 0 1px 0 #ffffff0a;
   --nyx-art: url(__ART__);
   --nyx-sky: var(--nyx-art) 100% 100% / var(--nyx-art-width) no-repeat;
+  --nyx-blur: url(__BLUR__);
+  --nyx-side: linear-gradient(color-mix(in srgb, #05050f max(22%, var(--glass-opacity) * 1.9 - 90%), transparent) 0 0), linear-gradient(#0000005e 0 0);
   --nyx-shine: radial-gradient(100% 60% at top, #ffffff1f, transparent 70%);
 }
 
@@ -70,8 +72,13 @@ main[data-workspace-area="issues"] {
 }
 
 [data-slot="sidebar-inner"] {
-  background: color-mix(in srgb, #05050f max(22%, var(--glass-opacity) * 1.9 - 90%), transparent);
-  backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturation));
+  background: var(--nyx-side), var(--nyx-blur) 100% 100% / var(--nyx-art-width) no-repeat fixed #000;
+}
+
+[data-slot="sidebar"][data-mobile],
+[data-slot="command-dialog-popup"] {
+  background: var(--nyx-side), var(--nyx-blur) 40% 0 / auto 100% #000;
+  backdrop-filter: none;
 }
 
 [data-thread-item] [aria-current="page"] {
@@ -100,8 +107,6 @@ main[data-workspace-area="issues"] {
       pointer-events: none;
     }
 
-    /* The T3 logo, traced from the official mark. The space under the path
-       keeps it clear of the heading. */
     &::before {
       inset: auto 0 100%;
       z-index: -1;
@@ -110,7 +115,7 @@ main[data-workspace-area="issues"] {
       margin: auto;
       background: var(--nyx-grid), linear-gradient(170deg, #d2c8ff, #9aa6ff);
       background-attachment: fixed, fixed, scroll;
-      mask: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 652 522'><path d='M0 0h337v73H213v314h-90V73H0zM547 157l87-99V0H363v72h164l-79 90v59h32c60 0 81 16 81 47s-26 50-70 50-76-11-112-34l-35 68c44 26 70 41 156 41s151-49 151-120-46-106-104-116z'/></svg>");
+      mask: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 652 522'><path d='M0 0h337v73H213v314h-90V73H0zM547 157l87-99V0H363v72h164l-79 90v59h32c60 0 81 16 81 47s-26 50-70 50-76-11-112-34l-35 68c44 26 70 41 156 41s151-49 151-120-46-106-104-116z'/></svg>") no-repeat;
       opacity: 0.5;
       mix-blend-mode: plus-lighter;
     }

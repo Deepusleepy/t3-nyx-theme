@@ -97,7 +97,7 @@ Your agent will ask whether you want Nyx, Nyx Plus, Nyxmas, or more than one. Na
 
 ## Requirements
 
-- T3 Code Nightly. Nyx and Nyx Plus need December 2026 or later. Nyxmas needs the 0.1.18 nightly from December 20, 2026 or later, which accepts its larger CSS and its light and dark halves.
+- T3 Code Nightly 0.1.18 from December 20, 2026 or later. Earlier versions reject the themes because their CSS is over the old size limit.
 - Desktop app or browser. The phone app does not use themes.
 
 ## Notes
