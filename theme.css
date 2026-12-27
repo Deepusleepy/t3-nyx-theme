@@ -76,7 +76,8 @@ main[data-workspace-area="issues"] {
 }
 
 [data-slot="sidebar"][data-mobile],
-[data-slot="command-dialog-popup"] {
+[data-slot="command-dialog-popup"],
+[data-slot="command-overlay-popup"] {
   background: var(--nyx-side), var(--nyx-blur) 40% 0 / auto 100% #000;
   backdrop-filter: none;
 }
