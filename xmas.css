@@ -37,7 +37,8 @@
 }
 
 [data-slot="sidebar"][data-mobile],
-[data-slot="command-dialog-popup"] {
+[data-slot="command-dialog-popup"],
+[data-slot="command-overlay-popup"] {
   background: linear-gradient(var(--nyx-side) 0 0), linear-gradient(color-mix(in srgb, var(--nyx-line) 37%, transparent) 0 0), var(--nyx-blur) 40% 0 / auto 100% var(--nyx-base);
   backdrop-filter: none;
 }

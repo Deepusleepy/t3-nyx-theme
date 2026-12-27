@@ -8,10 +8,9 @@
   &[data-sidebar-row^="draft"] > div > .truncate {
     order: -1;
     margin-top: 0;
-    height: 1.25rem;
   }
 
-  & > div > .h-5 {
+  & > div > .h-5:not(.mt-1) {
     margin-top: .25rem;
   }
 
@@ -19,13 +18,7 @@
     font-weight: 500;
   }
 
-  &:is(:hover, :has(.inset-y-0.opacity-100, .h-5 :focus-visible)):not(:has(input, [data-jump-hint])) {
-    --r: var(--m, 5.5rem);
-    --f: linear-gradient(270deg, transparent var(--r), #000 calc(var(--r) + .75rem));
-  }
-
   & > div > .mt-1 {
-    mask-image: var(--f);
     padding-left: calc(var(--pe, 0px) + var(--pi, 0px));
   }
 
@@ -49,10 +42,6 @@
     margin-left: var(--pe);
   }
 
-  &:has([aria-label^="Discard"]) {
-    --m: 7.25rem;
-  }
-
   &:has(input) :is(.inset-y-0, .sr-only) {
     display: none;
   }
@@ -61,6 +50,7 @@
     height: auto;
 
     & > .truncate {
+      height: 1.25rem;
       padding-left: 1.125rem;
     }
 
