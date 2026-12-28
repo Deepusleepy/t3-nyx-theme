@@ -117,6 +117,15 @@ python3 -m venv .venv
 .venv/bin/python build.py
 ```
 
+### Test the sidebar
+
+With Google Chrome installed, run the visual regression test after building the themes.
+
+```sh
+.venv/bin/pip install playwright
+.venv/bin/python -m unittest discover -s tests
+```
+
 ## License
 
 [MIT](LICENSE)
