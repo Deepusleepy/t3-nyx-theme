@@ -72,7 +72,7 @@ main[data-workspace-area="issues"] {
 }
 
 [data-slot="sidebar-inner"] {
-  background: var(--nyx-side), var(--nyx-blur) 100% 100% / var(--nyx-art-width) no-repeat fixed #000;
+  background: var(--nyx-side), var(--nyx-blur) calc(100vw - var(--nyx-art-width)) bottom / var(--nyx-art-width) no-repeat #000;
 }
 
 [data-slot="sidebar"][data-mobile],

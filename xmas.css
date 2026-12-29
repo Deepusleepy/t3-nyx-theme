@@ -3,7 +3,8 @@
   --nyx-dot: calc(var(--nyx-art-width) / __ART_WIDTH__);
   --nyx-grid: linear-gradient(90deg, var(--nyx-line) 1px, transparent 0) 100% 100% / var(--nyx-dot) var(--nyx-dot), linear-gradient(0deg, var(--nyx-line) 1px, transparent 0) 100% 100% / var(--nyx-dot) var(--nyx-dot);
   --nyx-sky: var(--nyx-art) 100% 100% / var(--nyx-art-width) no-repeat;
-  --nyx-haze: linear-gradient(color-mix(in srgb, var(--nyx-line) 37%, transparent) 0 0), var(--nyx-blur) 100% 100% / var(--nyx-art-width) no-repeat fixed var(--nyx-base);
+  --nyx-tint: linear-gradient(color-mix(in srgb, var(--nyx-line) 37%, transparent) 0 0);
+  --nyx-haze: var(--nyx-tint), var(--nyx-blur) 100% 100% / var(--nyx-art-width) no-repeat fixed var(--nyx-base);
   --nyx-cane: repeating-linear-gradient(-45deg, #d6405c 0 3px, #fff 3px 6px);
   --nyx-heat: linear-gradient(90deg, #3f9c7a, #e2b24a 60%, #d6405c) 0 / 100cqw 100%;
 }
@@ -33,12 +34,12 @@
 }
 
 [data-slot="sidebar-inner"] {
-  background: linear-gradient(var(--nyx-side) 0 0), var(--nyx-haze);
+  background: linear-gradient(var(--nyx-side) 0 0), var(--nyx-tint), var(--nyx-blur) calc(100vw - var(--nyx-art-width)) bottom / var(--nyx-art-width) no-repeat var(--nyx-base);
 }
 
 [data-slot="sidebar"][data-mobile],
 [data-slot="command-dialog-popup"] {
-  background: linear-gradient(var(--nyx-side) 0 0), linear-gradient(color-mix(in srgb, var(--nyx-line) 37%, transparent) 0 0), var(--nyx-blur) 40% 0 / auto 100% var(--nyx-base);
+  background: linear-gradient(var(--nyx-side) 0 0), var(--nyx-tint), var(--nyx-blur) 40% 0 / auto 100% var(--nyx-base);
   backdrop-filter: none;
 }
 
