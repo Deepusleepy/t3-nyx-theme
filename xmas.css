@@ -58,6 +58,10 @@
   background-color: color-mix(in srgb, var(--card) 80%, var(--muted));
 }
 
+[data-settings-page-scroll] :is(th, td).sticky.bg-background {
+  background-color: color-mix(in srgb, var(--card), var(--background));
+}
+
 [data-workspace-area="panel"],
 [data-workspace-area="pull-requests"],
 main[data-workspace-area="issues"] {

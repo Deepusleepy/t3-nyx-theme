@@ -3,7 +3,7 @@ import unittest
 from io import BytesIO
 from pathlib import Path
 
-from PIL import Image
+from PIL import Image, ImageColor
 from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -45,4 +45,9 @@ class PinnedSurfaceTest(unittest.TestCase):
                         color = pixels.getpixel((20, y))
                         self.assertEqual(color, pixels.getpixel((140, y)))
                         self.assertNotEqual("#%02x%02x%02x" % color, colors["canvas"])
+                card = ImageColor.getrgb(colors["surface"])
+                canvas = ImageColor.getrgb(colors["canvas"])
+                expected = tuple((a + b) / 2 for a, b in zip(card, canvas))
+                for actual, target in zip(pixels.getpixel((20, 20)), expected):
+                    self.assertAlmostEqual(actual, target, delta=1)
             browser.close()
