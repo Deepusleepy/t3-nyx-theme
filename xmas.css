@@ -54,6 +54,10 @@
   background: transparent;
 }
 
+.bg-background:is(.sticky, [role="rowheader"]) {
+  background-color: color-mix(in srgb, var(--card) 80%, var(--muted));
+}
+
 [data-workspace-area="panel"],
 [data-workspace-area="pull-requests"],
 main[data-workspace-area="issues"] {
