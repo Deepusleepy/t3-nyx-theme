@@ -67,6 +67,14 @@ main[data-workspace-area="issues"] {
   background: transparent;
 }
 
+.bg-background:is(.sticky, [role="rowheader"]) {
+  background-color: color-mix(in srgb, var(--card) 80%, var(--muted));
+}
+
+[data-settings-page-scroll] :is(th, td).sticky.bg-background {
+  background-color: color-mix(in srgb, var(--card), var(--background));
+}
+
 [data-slot="sidebar-container"] {
   border-right-color: #0d0d16 !important;
 }

@@ -117,9 +117,9 @@ python3 -m venv .venv
 .venv/bin/python build.py
 ```
 
-### Test the sidebar
+### Test the sidebar and pinned cells
 
-With Google Chrome installed, run the visual regression test after building the themes.
+With Google Chrome installed, run the visual regression tests after building the themes.
 
 ```sh
 .venv/bin/pip install playwright
