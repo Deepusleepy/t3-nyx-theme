@@ -198,6 +198,7 @@ SHORT_VARIABLES = {
     "--nyx-sheen": "--sn",
     "--nyx-side": "--sd",
     "--nyx-opacity": "--op",
+    "--nyx-glass": "--ngl",
     "--nyx-blur": "--bl",
 }
 
