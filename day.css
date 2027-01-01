@@ -1,0 +1,79 @@
+& {
+  --nyx-art: url(__DAY__);
+  --nyx-blur: url(__DAY_BLUR__);
+  --nyx-base: #f4f4ff;
+  --nyx-line: #ffffff99;
+  --nyx-veil: #fbfbffd9;
+  --nyx-edge: #48448024;
+  --nyx-sheen-edge: inset 0 -12px 20px -16px #675dd559, inset 0 1px 0 #ffffffd9;
+  --nyx-side: linear-gradient(color-mix(in srgb, white max(46%, var(--glass-opacity) * 1.9 - 90%), transparent) 0 0);
+  --nyx-mark: linear-gradient(160deg, #3b319e, #6755de);
+  --nyx-logo-blend: multiply;
+  --nyx-halo: radial-gradient(closest-side, #fff9, #ffffff40 55%, transparent);
+  --nyx-sheen: #ffffff8f, #fff4 60%, #a99afa12;
+  --nyx-composer-shadow: inset 0 1px 0 white, inset 0 -16px 26px -22px #8174df40, 0 20px 42px -24px #39248f70;
+  --nyx-drop: #3f368851;
+  --nyx-blend: multiply;
+  --nyx-glow: #ad9cff5e;
+  --nyx-term: #f9f8ff99;
+}
+
+&,
+[data-app-sidebar],
+[data-workspace-area="settings-nav"] {
+  --sidebar-row-hover: #5844bb12 !important;
+  --sidebar-row-active: #5844bb1c !important;
+  --sidebar-row-selected: #5844bb22 !important;
+}
+
+[data-slot="sidebar-container"] {
+  border-right-color: var(--nyx-edge) !important;
+}
+
+[data-chat-canvas]:has(.messages-timeline-scroll):not([data-side-chat-pane] *) {
+  background: #f9f9ffd1;
+}
+
+[data-chat-header] {
+  background: #f6f6ffe0 !important;
+}
+
+[data-chat-column]:not(:has(.messages-timeline-scroll)) [data-chat-header] {
+  background: linear-gradient(#f5f6ffd9, transparent) !important;
+}
+
+[data-user-message-bubble] {
+  background: linear-gradient(90deg, #ad9df93d, #c5d5ff36), #ffffffd4;
+  box-shadow: var(--nyx-sheen-edge);
+}
+
+[data-workspace-area="settings-nav"] {
+  background: #ffffff59;
+  border-color: var(--nyx-edge);
+}
+
+[data-slot="switch"][data-checked] {
+  background: linear-gradient(120deg, #786ce0, #5047be);
+  box-shadow: inset 0 1px 0 #fff5;
+}
+
+[data-slot="switch-thumb"] {
+  background: white;
+}
+
+[data-slot="toggle"][aria-pressed="true"],
+[data-environment-identification="pill"]__PLUS_PRESSED__ {
+  background: linear-gradient(125deg, #dfdcff, #eef1ff);
+  color: #372d91;
+  box-shadow: var(--nyx-sheen-edge);
+}
+
+[data-chat-composer-form] button.bg-message-action:not(:disabled) {
+  --nyx-key: #8676ed, #5145bd;
+  --nyx-key-glow: #8e7dff99;
+  --nyx-key-rim: #6252c1;
+}
+
+[data-slot="sidebar"] li.z-20.bg-sidebar {
+  background: #f5f5ff;
+}

@@ -7,7 +7,7 @@ from PIL import Image, ImageChops
 from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parents[1]
-APPEARANCES = (("nyx", "dark"), ("nyx-plus", "dark"), ("nyxmas", "dark"), ("nyxmas", "light"))
+APPEARANCES = tuple((theme, mode) for theme in ("nyx", "nyx-plus", "nyxmas") for mode in ("dark", "light"))
 
 
 def render(page, theme, mode):

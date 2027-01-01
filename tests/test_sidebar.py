@@ -3,11 +3,11 @@ import unittest
 from io import BytesIO
 from pathlib import Path
 
-from PIL import Image, ImageChops
+from PIL import Image, ImageChops, ImageStat
 from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parents[1]
-APPEARANCES = (("nyx", "dark"), ("nyx-plus", "dark"), ("nyxmas", "dark"), ("nyxmas", "light"))
+APPEARANCES = tuple((theme, mode) for theme in ("nyx", "nyx-plus", "nyxmas") for mode in ("dark", "light"))
 
 
 def sidebar_pixels(page):
@@ -36,6 +36,11 @@ class SidebarTest(unittest.TestCase):
                 with self.subTest(theme=theme, mode=mode):
                     css = json.loads((ROOT / f"{theme}.json").read_text())["css"]
                     opened = render_sidebar(page, css, mode, 0)
+                    brightness = ImageStat.Stat(opened.convert("L")).mean[0]
+                    if mode == "light":
+                        self.assertGreater(brightness, 180)
+                    else:
+                        self.assertLess(brightness, 100)
                     self.assertIsNone(opened.getcolors(maxcolors=1), "The sidebar is a solid color")
 
                     render_sidebar(page, css, mode, -128)
