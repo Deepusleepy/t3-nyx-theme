@@ -275,11 +275,14 @@ def checked(theme: "Theme | PairedTheme", css: str) -> str:
     return css
 
 
+def theme_styles(*sources: str) -> str:
+    return "\n".join((ROOT / source).read_text() for source in ("glass.css", "sidebar.css", *sources))
+
+
 def build_nyx(theme: Theme) -> dict:
     night, day = nyx_skies()
-    styles = [(ROOT / source).read_text() for source in ("glass.css", *theme.sources)]
-    styles.append(":where(html:not(.dark)) {\n" + (ROOT / "day.css").read_text() + "\n}")
-    css = minify("\n".join(styles))
+    day_styles = ":where(html:not(.dark)) {\n" + (ROOT / "day.css").read_text() + "\n}"
+    css = minify(theme_styles(*theme.sources) + "\n" + day_styles)
     css = css.replace("__PLUS_PRESSED__", theme.plus_pressed).replace("__ART_WIDTH__", str(night.width))
     css = css.replace("__ART__", night.url).replace("__BLUR__", night.blur_url)
     css = css.replace("__DAY__", day.url).replace("__DAY_BLUR__", day.blur_url)
@@ -303,8 +306,7 @@ def build_paired(theme: PairedTheme) -> dict:
     if (light.sprites, light.width) != (dark.sprites, dark.width):
         sys.exit(f"{theme.id}: the light and dark art sheets must share one sprite layout")
     css = minify("\n".join((
-        (ROOT / "glass.css").read_text(),
-        (ROOT / theme.shared).read_text(),
+        theme_styles(theme.shared),
         scoped(":where(html:not(.dark))", theme.light, "LIGHT"),
         scoped(":where(.dark)", theme.dark, "DARK"),
     )))

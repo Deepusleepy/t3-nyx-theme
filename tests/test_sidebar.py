@@ -48,3 +48,40 @@ class SidebarTest(unittest.TestCase):
                     reopened = sidebar_pixels(page)
                     self.assertIsNone(ImageChops.difference(opened, reopened).getbbox())
             browser.close()
+
+    def test_grouped_titles_use_empty_badge_space(self):
+        with sync_playwright() as playwright:
+            browser = playwright.chromium.launch(channel="chrome")
+            page = browser.new_page()
+            for theme, mode in APPEARANCES:
+                with self.subTest(theme=theme, mode=mode):
+                    css = json.loads((ROOT / f"{theme}.json").read_text())["css"]
+                    page.set_content(f"""
+                        <!doctype html>
+                        <html class="{mode}">
+                        <style>
+                            .line {{ display:flex; gap:10px; width:250px }}
+                            .title {{ flex:1 }}
+                            .slot {{ display:flex; margin-left:-10px }}
+                            .slot > :not(:empty) {{ margin-left:10px }}
+                            {css}
+                        </style>
+                        <div data-testid="sidebar-row-outline">
+                            <div class="line">
+                                <span class="title">Thread</span>
+                                <span class="max-w-[40%]"></span>
+                                <span class="slot"><span class="inset-y-0"><button>Snooze</button></span></span>
+                            </div>
+                        </div>
+                    """)
+                    page.locator(".line").hover()
+                    details = page.locator(".title + span")
+                    action = page.locator("button").bounding_box()
+                    for content in ("", '<span class="flex-1"></span>'):
+                        details.evaluate("(el, html) => el.innerHTML = html", content)
+                        title = page.locator(".title").bounding_box()
+                        self.assertEqual(title["x"] + title["width"], action["x"])
+                    details.evaluate("el => el.textContent = 'Laptop'")
+                    self.assertTrue(details.is_visible())
+                    self.assertEqual(action, page.locator("button").bounding_box())
+            browser.close()

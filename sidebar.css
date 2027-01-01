@@ -1,0 +1,7 @@
+[data-testid="sidebar-row-outline"] > div:first-child > span[class~="max-w-[40%]"]:is(:empty, :has(> span.flex-1:only-child:empty)) {
+  display: none;
+
+  & + span > span.inset-y-0:has(> button) {
+    margin-left: 0;
+  }
+}
