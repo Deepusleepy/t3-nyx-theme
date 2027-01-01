@@ -1,0 +1,28 @@
+:root {
+  --glass-backdrop-filter: none;
+  --nyx-opacity: var(--glass-opacity, 80%);
+  --nyx-glass: color-mix(in srgb, var(--surface-raised) var(--nyx-opacity), var(--input));
+}
+
+[data-slot="composer-shell"] {
+  --chat-composer-glass-surface: var(--nyx-glass);
+}
+
+[data-slot="composer-shell"],
+[data-composer-banner-surface],
+.alert-glass {
+  --glass-opacity: 100%;
+}
+
+.alert-glass {
+  --background: var(--nyx-glass);
+}
+
+:where(.dropdown-glass, .dialog-glass, .surface-glass:not(button)) {
+  background-color: var(--nyx-glass);
+}
+
+[class*="backdrop-blur"] {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
