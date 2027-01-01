@@ -20,7 +20,6 @@
   --nyx-glow: #a99fff70;
   --nyx-term: #fbfcff8c;
   --nyx-blend: multiply;
-  --nyx-pane: #fff;
   --nyx-mark-fx: drop-shadow(0 0.015em 0 #8fa1e4) drop-shadow(0 0.08em 0.12em #4a5cc240);
   --nyx-side: color-mix(in srgb, #fff max(36%, var(--glass-opacity) * 1.9 - 90%), transparent);
   --nyx-sheen: #8e9bf01c, transparent 60%;

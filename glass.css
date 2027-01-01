@@ -1,28 +1,22 @@
 :root {
-  --glass-backdrop-filter: none;
-  --nyx-opacity: var(--glass-opacity, 80%);
-  --nyx-glass: color-mix(in srgb, var(--surface-raised) var(--nyx-opacity), var(--input));
+  --nyx-frosted: blur(1.5px) blur(var(--glass-blur));
 }
 
-[data-slot="composer-shell"] {
-  --chat-composer-glass-surface: var(--nyx-glass);
+[data-slot="composer-shell"]::before,
+[data-slot="composer-shell"][data-context-row] [data-slot="composer-host"]::before,
+[data-composer-banner-surface]::before,
+[data-slot="composer-shell"]:has([data-composer-banner-surface="attached"]) [data-chat-composer-main-surface],
+:where(.alert-glass, .dialog-glass, .surface-glass) {
+  -webkit-backdrop-filter: var(--glass-backdrop-filter, var(--nyx-frosted) saturate(var(--glass-saturation, 1)));
+  backdrop-filter: var(--glass-backdrop-filter, var(--nyx-frosted) saturate(var(--glass-saturation, 1)));
 }
 
-[data-slot="composer-shell"],
-[data-composer-banner-surface],
-.alert-glass {
-  --glass-opacity: 100%;
+:where(.dropdown-glass) {
+  -webkit-backdrop-filter: var(--glass-backdrop-filter, var(--nyx-frosted));
+  backdrop-filter: var(--glass-backdrop-filter, var(--nyx-frosted));
 }
 
-.alert-glass {
-  --background: var(--nyx-glass);
-}
-
-:where(.dropdown-glass, .dialog-glass, .surface-glass:not(button)) {
-  background-color: var(--nyx-glass);
-}
-
-[class*="backdrop-blur"] {
-  -webkit-backdrop-filter: none;
-  backdrop-filter: none;
+[data-chat-composer-surface],
+[data-thread-details-card] > :has(> [data-slot="scroll-area-viewport"]) {
+  will-change: transform;
 }

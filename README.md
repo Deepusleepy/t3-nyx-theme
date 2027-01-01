@@ -1,10 +1,10 @@
 # Nyx
 
-A pixel sky for [T3 Code](https://t3.codes), day and night. In light mode, a lavender aurora rises above banks of clouds with gold edges. Dark mode keeps the original starry sky. The composer and menus use tinted gradients over a solid base so scrolling text stays hidden.
+A pixel sky for [T3 Code](https://t3.codes), day and night. In light mode, a lavender aurora rises above banks of clouds with gold edges. Dark mode keeps the original starry sky. The composer, thread details and menus blur the live background.
 
 ![Nyx in light mode](previews/nyx-day.png)
 
-The older screenshots below show the previous live blur. [Compare the current glass settings](#glass-opacity).
+[Compare glass opacity settings](#glass-opacity).
 
 ![New thread](previews/new-thread.png)
 ![A conversation](previews/thread.png)
@@ -112,15 +112,15 @@ Your agent will ask whether you want Nyx, Nyx Plus, Nyxmas, or more than one. Na
 
 ### Glass opacity
 
-In **Settings > Appearance**, lower **Glass opacity** for a stronger lavender tint or raise it for the base theme color. The composer, menus and standard dialogs stay opaque to prevent flicker. The sidebar still uses a pre-blurred sky, and Settings keeps its sky artwork.
+Under **Settings > Appearance**, lower **Glass opacity** to see more of the sky and scrolling content through the glass. At 100%, T3 makes the glass opaque and turns off the blur. The sidebar uses a pre-blurred sky so it stays aligned as you open and close it.
 
 | Nyx side chat at 40% | Nyx side chat at 100% |
 | --- | --- |
-| ![Stronger lavender tint](previews/glass-40.png) | ![Base theme color](previews/glass-100.png) |
+| ![Translucent composer](previews/glass-40.png) | ![Opaque composer](previews/glass-100.png) |
 
 ## Build it yourself
 
-`glass.css` supplies static glass surfaces for all themes. `theme.css` holds the shared Nyx styles, `day.css` supplies the light palette, `plus.css` adds the Nyx Plus layout, and `art.py` generates both skies. `xmas.css` holds the shared Christmas easter eggs, `nyxmas.css` and `eve.css` hold the light and dark surfaces, and `xmas_art.py` paints both skies. `xmas_art.py` also draws the hat, snowman, sleigh, lights, and snow caps into a hidden strip above the sky, so both halves share one set of sprites. `build.py` bundles everything into `nyx.json`, `nyx-plus.json`, and `nyxmas.json`.
+`glass.css` separates the live glass from the controls above it. `theme.css` holds the shared Nyx styles, `day.css` supplies the light palette, `plus.css` adds the Nyx Plus layout, and `art.py` generates both skies. `xmas.css` holds the shared Christmas easter eggs, `nyxmas.css` and `eve.css` hold the light and dark surfaces, and `xmas_art.py` paints both skies. `xmas_art.py` also draws the hat, snowman, sleigh, lights, and snow caps into a hidden strip above the sky, so both halves share one set of sprites. `build.py` bundles everything into `nyx.json`, `nyx-plus.json`, and `nyxmas.json`.
 
 ```sh
 python3 -m venv .venv

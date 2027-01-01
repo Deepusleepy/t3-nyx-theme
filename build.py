@@ -214,11 +214,8 @@ SHORT_VARIABLES = {
     "--nyx-shine": "--h",
     "--nyx-cane": "--c",
     "--nyx-cap": "--p",
-    "--nyx-haze": "--hz",
     "--nyx-sheen": "--sn",
     "--nyx-side": "--sd",
-    "--nyx-opacity": "--op",
-    "--nyx-glass": "--ngl",
     "--nyx-blur": "--bl",
 }
 
