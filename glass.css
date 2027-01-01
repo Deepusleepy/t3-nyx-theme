@@ -1,0 +1,31 @@
+:root {
+  --glass-backdrop-filter: none;
+  --nyx-opacity: var(--glass-opacity, 80%);
+}
+
+[data-slot="composer-shell"] {
+  --glass-opacity: 100%;
+  --chat-composer-glass-surface: color-mix(in srgb, var(--surface-raised) var(--nyx-opacity), var(--card));
+}
+
+.dropdown-glass,
+.alert-glass {
+  --glass-opacity: 100%;
+}
+
+.alert-glass {
+  --background: var(--card);
+}
+
+.dialog-glass,
+.surface-glass {
+  background-color: var(--card);
+}
+
+.backdrop-blur,
+.backdrop-blur-xs,
+.backdrop-blur-sm,
+.backdrop-blur-md,
+.backdrop-blur-xl {
+  backdrop-filter: none;
+}

@@ -171,12 +171,12 @@ main[data-workspace-area="issues"] {
   & [data-slot="composer-host"]::before,
   & [data-composer-banner-surface="attached"]:not([data-variant="warning"], [data-variant="error"])::before,
   & [data-chat-composer-stack]:has([data-composer-banner-surface="attached"]) [data-chat-composer-main-surface] {
-    background: linear-gradient(90deg, var(--nyx-sheen)), linear-gradient(color-mix(in srgb, var(--nyx-pane) max(62%, var(--glass-opacity)), #0000) 0 0), var(--nyx-haze);
+    background: linear-gradient(90deg, var(--nyx-sheen)), linear-gradient(color-mix(in srgb, var(--nyx-pane) max(62%, var(--nyx-opacity)), #0000) 0 0), var(--nyx-haze);
     backdrop-filter: none;
   }
 
   & [data-thread-details-card] {
-    background: radial-gradient(at 100% 0, var(--nyx-aurora), transparent 80%), linear-gradient(color-mix(in srgb, var(--popover) 18%, color-mix(in srgb, var(--popover) var(--glass-opacity), transparent)) 0 0), var(--nyx-haze);
+    background: radial-gradient(at 100% 0, var(--nyx-aurora), transparent 80%), linear-gradient(color-mix(in srgb, var(--popover) 18%, color-mix(in srgb, var(--popover) var(--nyx-opacity), transparent)) 0 0), var(--nyx-haze);
     backdrop-filter: none;
   }
 }
@@ -445,11 +445,9 @@ span[class~="h-[3px]"] {
 
 [data-slot="sidebar"] li[class~="z-20"][class~="bg-sidebar"] {
   background: var(--nyx-lift);
-  backdrop-filter: blur(12px);
 
   & li {
     background: none;
-    backdrop-filter: none;
   }
 }
 

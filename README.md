@@ -109,7 +109,7 @@ Your agent will ask whether you want Nyx, Nyx Plus, Nyxmas, or more than one. Na
 
 ## Build it yourself
 
-`theme.css` holds the shared styles, `plus.css` adds the Nyx Plus layout, and `art.py` generates the sky. `xmas.css` holds the shared Christmas easter eggs, `nyxmas.css` and `eve.css` hold the light and dark surfaces, and `xmas_art.py` paints both skies. `xmas_art.py` also draws the hat, snowman, sleigh, lights, and snow caps into a hidden strip above the sky, so both halves share one set of sprites. `build.py` bundles everything into `nyx.json`, `nyx-plus.json`, and `nyxmas.json`.
+`glass.css` supplies static glass surfaces for all themes. `theme.css` holds the shared Nyx styles, `plus.css` adds the Nyx Plus layout, and `art.py` generates the sky. `xmas.css` holds the shared Christmas easter eggs, `nyxmas.css` and `eve.css` hold the light and dark surfaces, and `xmas_art.py` paints both skies. `xmas_art.py` also draws the hat, snowman, sleigh, lights, and snow caps into a hidden strip above the sky, so both halves share one set of sprites. `build.py` bundles everything into `nyx.json`, `nyx-plus.json`, and `nyxmas.json`.
 
 ```sh
 python3 -m venv .venv
@@ -117,7 +117,7 @@ python3 -m venv .venv
 .venv/bin/python build.py
 ```
 
-### Test the sidebar and pinned cells
+### Test glass surfaces, the sidebar and pinned cells
 
 With Google Chrome installed, run the visual regression tests after building the themes.
 

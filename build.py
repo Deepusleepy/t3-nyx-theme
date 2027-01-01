@@ -197,6 +197,7 @@ SHORT_VARIABLES = {
     "--nyx-haze": "--hz",
     "--nyx-sheen": "--sn",
     "--nyx-side": "--sd",
+    "--nyx-opacity": "--op",
     "--nyx-blur": "--bl",
 }
 
@@ -258,7 +259,7 @@ def checked(theme: "Theme | PairedTheme", css: str) -> str:
 
 def build_single(theme: Theme) -> dict:
     art = theme.art()
-    css = minify("\n".join((ROOT / source).read_text() for source in theme.sources))
+    css = minify("\n".join((ROOT / source).read_text() for source in ("glass.css", *theme.sources)))
     css = place_sprites(css.replace("__PLUS_PRESSED__", theme.plus_pressed), art)
     css = css.replace("__ART_WIDTH__", str(art.width)).replace("__ART__", art.url).replace("__BLUR__", art.blur_url)
     return {"version": 1, "name": theme.name, "appearance": theme.appearance, "colors": theme.colors, "css": checked(theme, css)}
@@ -274,6 +275,7 @@ def build_paired(theme: PairedTheme) -> dict:
     if (light.sprites, light.width) != (dark.sprites, dark.width):
         sys.exit(f"{theme.id}: the light and dark art sheets must share one sprite layout")
     css = minify("\n".join((
+        (ROOT / "glass.css").read_text(),
         (ROOT / theme.shared).read_text(),
         scoped(":where(html:not(.dark))", theme.light, "LIGHT"),
         scoped(":where(.dark)", theme.dark, "DARK"),
