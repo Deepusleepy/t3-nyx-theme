@@ -21,7 +21,6 @@
   --nyx-term: #04030f73;
   --nyx-blend: screen;
   --nyx-snow: 0.3;
-  --nyx-pane: #0b0a1e;
   --nyx-side: color-mix(in srgb, #05050f max(22%, var(--glass-opacity) * 1.9 - 90%), transparent);
   --nyx-sheen: #8a7fe830, #6f8cff12 60%, #6f8cff05;
 }

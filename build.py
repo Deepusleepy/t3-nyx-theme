@@ -2,11 +2,12 @@ import json
 import re
 import sys
 from dataclasses import dataclass, field
+from functools import cache
 from pathlib import Path
 from typing import Callable
 
 import xmas_art
-from art import Sky, build_art_urls
+from art import Sky, build_art_urls, daylight_urls
 
 ROOT = Path(__file__).parent
 CSS_LIMIT = 100_000
@@ -20,10 +21,12 @@ class Art:
     blur_url: str = ""
 
 
-def night_sky() -> Art:
+@cache
+def nyx_skies() -> tuple[Art, Art]:
     sky = Sky(480, 270, seed=7)
-    url, blur_url = build_art_urls(sky)
-    return Art(url, sky.width, blur_url=blur_url)
+    night, night_blur = build_art_urls(sky)
+    day, day_blur = daylight_urls(Sky(sky.width, sky.height, sky.seed, blend_reach=38, dither_strength=13))
+    return Art(night, sky.width, blur_url=night_blur), Art(day, sky.width, blur_url=day_blur)
 
 
 def xmas_sheet(scene: xmas_art.Scene) -> Callable[[], Art]:
@@ -71,7 +74,7 @@ DARK_COLORS = {
 }
 
 
-NYXMAS_COLORS = {
+LIGHT_COLORS = {
     "canvas": "#eef1fc",
     "chrome": "#eef1fc",
     "toolbar": "#eef1fc",
@@ -124,6 +127,27 @@ NYXMAS_COLORS = {
 }
 
 
+DAY_COLORS = {
+    **LIGHT_COLORS,
+    "canvas": "#f4f4ff",
+    "chrome": "#f4f4ff",
+    "toolbar": "#f4f4ff",
+    "sidebar": "#f4f4ff",
+    "text": "#211e40",
+    "textMuted": "#555372",
+    "mutedForeground": "#575574",
+    "secondaryLabel": "#575574",
+    "sidebarMutedForeground": "#565372",
+    "placeholder": "#606080",
+    "accent": "#594dc4",
+    "focus": "#594dc4",
+    "messageAction": "#594dc4",
+    "messageActionHover": "#4537ae",
+    "terminalCursor": "#594dc4",
+    "input": "#dddafa",
+}
+
+
 EVE_COLORS = {
     **DARK_COLORS,
     "sidebarControlSurface": "#00000000",
@@ -147,9 +171,6 @@ class Theme:
     id: str
     name: str
     sources: tuple[str, ...]
-    art: Callable[[], Art]
-    appearance: str = "dark"
-    colors: dict = field(default_factory=lambda: DARK_COLORS)
     plus_pressed: str = ""
 
 
@@ -163,19 +184,18 @@ class PairedTheme:
 
 
 THEMES = (
-    Theme("nyx", "Nyx", ("theme.css",), night_sky),
+    Theme("nyx", "Nyx", ("theme.css",)),
     Theme(
         "nyx-plus",
         "Nyx Plus",
         ("theme.css", "plus.css"),
-        night_sky,
         plus_pressed=",[data-model-picker-sidebar] [aria-pressed=true]",
     ),
     PairedTheme(
         "nyxmas",
         "Nyxmas",
         "xmas.css",
-        light=Half("nyxmas.css", xmas_art.DAY, NYXMAS_COLORS),
+        light=Half("nyxmas.css", xmas_art.DAY, LIGHT_COLORS),
         dark=Half("eve.css", xmas_art.EVE, EVE_COLORS),
     ),
 )
@@ -194,11 +214,8 @@ SHORT_VARIABLES = {
     "--nyx-shine": "--h",
     "--nyx-cane": "--c",
     "--nyx-cap": "--p",
-    "--nyx-haze": "--hz",
     "--nyx-sheen": "--sn",
     "--nyx-side": "--sd",
-    "--nyx-opacity": "--op",
-    "--nyx-glass": "--ngl",
     "--nyx-blur": "--bl",
 }
 
@@ -258,12 +275,22 @@ def checked(theme: "Theme | PairedTheme", css: str) -> str:
     return css
 
 
-def build_single(theme: Theme) -> dict:
-    art = theme.art()
-    css = minify("\n".join((ROOT / source).read_text() for source in ("glass.css", *theme.sources)))
-    css = place_sprites(css.replace("__PLUS_PRESSED__", theme.plus_pressed), art)
-    css = css.replace("__ART_WIDTH__", str(art.width)).replace("__ART__", art.url).replace("__BLUR__", art.blur_url)
-    return {"version": 1, "name": theme.name, "appearance": theme.appearance, "colors": theme.colors, "css": checked(theme, css)}
+def build_nyx(theme: Theme) -> dict:
+    night, day = nyx_skies()
+    styles = [(ROOT / source).read_text() for source in ("glass.css", *theme.sources)]
+    styles.append(":where(html:not(.dark)) {\n" + (ROOT / "day.css").read_text() + "\n}")
+    css = minify("\n".join(styles))
+    css = css.replace("__PLUS_PRESSED__", theme.plus_pressed).replace("__ART_WIDTH__", str(night.width))
+    css = css.replace("__ART__", night.url).replace("__BLUR__", night.blur_url)
+    css = css.replace("__DAY__", day.url).replace("__DAY_BLUR__", day.blur_url)
+    return {
+        "version": 1,
+        "name": theme.name,
+        "appearance": "dark",
+        "colors": DARK_COLORS,
+        "variants": {"light": DAY_COLORS},
+        "css": checked(theme, css),
+    }
 
 
 def scoped(selector: str, half: Half, name: str) -> str:
@@ -303,7 +330,7 @@ def build_paired(theme: PairedTheme) -> dict:
 
 
 def build(theme: Theme | PairedTheme) -> dict:
-    return build_paired(theme) if isinstance(theme, PairedTheme) else build_single(theme)
+    return build_paired(theme) if isinstance(theme, PairedTheme) else build_nyx(theme)
 
 
 if __name__ == "__main__":

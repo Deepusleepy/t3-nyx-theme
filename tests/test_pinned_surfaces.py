@@ -7,6 +7,7 @@ from PIL import Image, ImageColor
 from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parents[1]
+APPEARANCES = tuple((theme, mode) for theme in ("nyx", "nyx-plus", "nyxmas") for mode in ("dark", "light"))
 
 
 class PinnedSurfaceTest(unittest.TestCase):
@@ -14,7 +15,7 @@ class PinnedSurfaceTest(unittest.TestCase):
         with sync_playwright() as playwright:
             browser = playwright.chromium.launch(channel="chrome")
             page = browser.new_page(viewport={"width": 160, "height": 160})
-            for theme, mode in (("nyx", "dark"), ("nyx-plus", "dark"), ("nyxmas", "dark"), ("nyxmas", "light")):
+            for theme, mode in APPEARANCES:
                 data = json.loads((ROOT / f"{theme}.json").read_text())
                 colors = data.get("variants", {}).get(mode, data["colors"])
                 page.set_content(f"""
