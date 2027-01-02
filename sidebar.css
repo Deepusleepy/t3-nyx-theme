@@ -5,3 +5,13 @@
     margin-left: 0;
   }
 }
+
+[data-thread-item].isolate > span[aria-hidden].bg-sidebar {
+  clip-path: inset(75% 0 0);
+  background-color: color-mix(in srgb, var(--primary) 22%, transparent);
+  border-color: color-mix(in srgb, var(--primary) 32%, transparent);
+}
+
+[data-thread-item].isolate > [data-sidebar-row].bg-sidebar:not([aria-current="page"]) {
+  background-color: color-mix(in srgb, var(--primary) 6%, transparent);
+}

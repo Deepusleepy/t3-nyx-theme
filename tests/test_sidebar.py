@@ -85,3 +85,38 @@ class SidebarTest(unittest.TestCase):
                     self.assertTrue(details.is_visible())
                     self.assertEqual(action, page.locator("button").bounding_box())
             browser.close()
+
+    def test_captain_stack_only_paints_below_the_glass(self):
+        with sync_playwright() as playwright:
+            browser = playwright.chromium.launch(channel="chrome")
+            page = browser.new_page()
+            for theme, mode in APPEARANCES:
+                with self.subTest(theme=theme, mode=mode):
+                    css = json.loads((ROOT / f"{theme}.json").read_text())["css"]
+                    page.set_content(f"""
+                        <!doctype html>
+                        <html class="{mode}">
+                        <style>
+                            :root {{ --primary: #8877ee }}
+                            [data-thread-item] {{ position: relative; isolation: isolate;
+                                width: 240px; padding-bottom: 12px; background: #49628a }}
+                            .bg-sidebar {{ background-color: black }}
+                            span {{ position: absolute; z-index: -1; height: 16px }}
+                            [data-sidebar-row] {{ position: relative; height: 54px }}
+                            {css}
+                        </style>
+                        <div data-thread-item class="isolate">
+                            <span aria-hidden="true" class="bg-sidebar" style="inset: auto 14px 4px"></span>
+                            <span aria-hidden="true" class="bg-sidebar" style="inset: auto 6px 8px"></span>
+                            <div data-sidebar-row class="bg-sidebar" aria-current="page"></div>
+                        </div>
+                    """)
+                    card = page.locator("[data-thread-item]")
+                    stacked = Image.open(BytesIO(card.screenshot())).convert("RGB")
+                    card.locator("span").evaluate_all("els => els.forEach(el => el.remove())")
+                    plain = Image.open(BytesIO(card.screenshot())).convert("RGB")
+                    delta = ImageChops.difference(stacked, plain)
+                    self.assertIsNone(delta.crop((0, 0, 240, 54)).getbbox())
+                    for y in (54, 58):
+                        self.assertIsNotNone(delta.crop((0, y, 240, y + 4)).getbbox())
+            browser.close()
